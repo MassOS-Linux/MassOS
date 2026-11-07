@@ -86,7 +86,14 @@ GRUB_GFXPAYLOAD_LINUX="keep"
 # Uncomment to disable submenus in the GRUB boot menu.
 #GRUB_DISABLE_SUBMENU="y"
 
-# Uncomment to enable detection of other OSes when generating grub.cfg.
+# Set to false to enable detection of other OSes when generating grub.cfg.
 # Any detected OSes will be added to the GRUB boot menu.
 # This is recommended on dual-booted systems.
 GRUB_DISABLE_OS_PROBER="false"
+
+# Set to false to enable detection of other OSes using EFI BootNext.
+# This is an alternative to os-prober, and is available since GRUB 2.16.
+# However, it is exclusive to UEFI, and unsupported on Legacy BIOS.
+# It is also slower at runtime than os-prober as it requires reboots.
+# If you enable this, disable os-prober above to avoid entry duplication.
+GRUB_DISABLE_BOOTNEXT="true"

@@ -1,6 +1,222 @@
 # Full Changelog History
 This document contains the full changelog for every previous versions of MassOS, as well as the changes currently in development for the next upcoming version of MassOS (which may be subject to change before the version is finally released).
 
+# MassOS 2026.11
+
+Changes:
+
+- Added Unicode 18 support.
+- Disabled GRUB BootNext by default, to avoid duplicated entries alongside os-prober. Documented option in `/etc/default/grub`.
+
+Upgraded software (core):
+
+- 7zip: `26.03 --> 26.05`
+- AMF-Headers: `1.5.2 --> 1.5.3`
+- apfs-rw-module: `0.3.21 --> 0.3.22`
+- aspell: `0.60.8.2 --> 0.60.8.3`
+- aspell-en: `2020.12.07 --> 2026.02.25`
+- at-spi2-core: `2.62.0.1 --> 2.62.1`
+- Automake: `1.18.1 --> 1.19`
+- bcachefs-module: `1.39.6 --> 1.39.7`
+- bcachefs-tools: `1.39.6 --> 1.39.7`
+- BIND-Utils: `9.20.29 --> 9.20.30`
+- bpftool: `7.6.0 --> 7.8.1`
+- brotli: `1.2.0 --> 1.2.1`
+- btrfs-progs: `7.1 --> 7.3`
+- Bubblewrap: `1.2.0 --> 1.3.1`
+- c-ares: `1.34.8 --> 1.34.9`
+- Cairo: `1.18.4 --> 1.18.6`
+- calver: `2025.04.02 --> 2025.10.20`
+- cffi: `2.0.0 --> 2.1.1`
+- Clang: `23.1.2 --> 23.1.5`
+- CMake: `4.4.3 --> 4.4.5`
+- compiler-rt: `23.1.2 --> 23.1.5`
+- Coreutils: `9.11 --> 9.12`
+- CrackLib: `2.10.3 --> 2.10.4`
+- cryptography: `50.0.1 --> 50.0.2`
+- curl: `8.22.0 --> 8.23.0`
+- Cython: `3.3.0 --> 3.3.1`
+- dbus-glib: `0.114 --> 0.116`
+- dbus-python: `1.4.0 --> 1.5.1`
+- elfutils: `0.196 --> 0.197`
+- Expat: `2.8.4 --> 2.9.0`
+- FAAC: `1.50 --> 2.2`
+- FAAD2: `2.11.2 --> 2.11.4`
+- fast-float: `8.3.0 --> 8.3.3`
+- fastfetch: `2.68.1 --> 2.70.0`
+- fastjsonschema: `2.21.1 --> 2.22.3`
+- flashrom: `1.7.0 --> 1.8.0`
+- Flatpak: `1.18.0 --> 1.18.4`
+- flit-core: `4.0.2 --> 4.2.0`
+- FreeType: `2.14.3 --> 2.15.0`
+- Fribidi: `1.0.16 --> 1.0.17`
+- fwupd: `2.1.2 --> 2.1.9`
+- fwupd-efi: `1.8 --> 1.9`
+- Git: `2.55.0 --> 2.56.0`
+- GLib: `2.90.0 --> 2.90.1`
+- glib-networking: `2.90.0 --> 2.90.1`
+- glycin: `2.2.1 --> 2.2.5`
+- GNUPG: `2.5.22 --> 2.5.24`
+- Groff: `1.24.1 --> 1.24.2`
+- gspell: `1.14.3 --> 1.14.5`
+- gst-editing-services: `1.28.7 --> 1.28.8`
+- gst-libav: `1.28.7 --> 1.28.8`
+- gst-plugin-dav1d: `0.15.3 --> 0.15.4`
+- gst-plugin-gtk4: `0.15.3 --> 0.15.4`
+- gst-plugin-rav1e: `0.15.3 --> 0.15.4`
+- gst-plugins-bad: `1.28.7 --> 1.28.8`
+- gst-plugins-base: `1.28.7 --> 1.28.8`
+- gst-plugins-good `1.28.7 --> 1.28.8`
+- gst-plugins-ugly: `1.28.7 --> 1.28.8`
+- gst-python: `1.28.7 --> 1.28.8`
+- GStreamer: `1.28.7 --> 1.28.8`
+- GTK-Doc: `1.36.0 --> 1.37.0`
+- GTK4: `4.24.0 --> 4.24.1`
+- Gzip: `1.14 --> 1.15`
+- HarfBuzz: `14.4.0 --> 15.0.0`
+- hatchling: `1.30.1 --> 1.33.0`
+- hunspell: `1.7.3 --> 1.7.6`
+- hunspell-en: `2020.12.07 --> 2026.02.25`
+- hwdata: `0.411 --> 0.412`
+- hyfetch: `2.1.0 --> 2.1.1`
+- iana-etc: `20260911 --> 20261022`
+- ICU: `78.3 --> 79.1`
+- inih: `62 --> 63`
+- installer: `1.0.0 --> 1.1.0`
+- intel-gmmlib: `22.10.0 --> 22.10.2`
+- intel-media-driver: `26.2.4 --> 26.3.5`
+- IPRoute2: `7.2.0 --> 7.3.0`
+- lark: `1.2.2 --> 1.3.1`
+- lcms2: `2.19.1 --> 2.20`
+- Less: `704 --> 710`
+- libaom: `3.15.0 --> 3.15.2`
+- libarchive: `3.8.9 --> 3.8.11`
+- libbpf: `1.6.2 --> 1.8.0`
+- libclc: `23.1.2 --> 23.1.5`
+- libc++: `23.1.2 --> 23.1.5`
+- libc++abi: `23.1.2 --> 23.1.5`
+- libevdev: `1.13.7 --> 1.14.0`
+- libheif: `1.23.4 --> 1.23.7`
+- libical: `4.0.4 --> 4.0.7`
+- libjaylink: `(new package) --> 0.5.0`
+- libjpeg-turbo: `3.2.0 --> 3.2.1`
+- libldap: `2.7.1 --> 2.7.2`
+- libnghttp2: `1.70.0 --> 1.71.0`
+- libnghttp3: `1.18.0 --> 1.19.0`
+- libngtcp2: `1.22.1 --> 1.26.0`
+- libnotify: `0.8.8 --> 0.8.9`
+- libplacebo: `7.360.1 --> 7.387.0`
+- libpng: `1.6.58 --> 1.6.59`
+- LibRaw: `0.22.2 --> 0.22.3`
+- librsvg: `2.63.2 --> 2.63.4`
+- libsoup3: `3.6.5 --> 3.8.1`
+- libunistring: `1.4.2 --> 1.5`
+- libuv: `1.52.1 --> 1.53.0`
+- libX11: `1.8.13 --> 1.8.14`
+- libXi: `1.8.3 --> 1.8.4`
+- libXpm: `3.5.19 --> 3.5.20`
+- libXrender: `0.9.12 --> 0.9.13`
+- libXtst: `1.2.5 --> 1.2.6`
+- Linux: `7.2.9 --> 7.3.1`
+- Linux-API-Headers: `7.2.9 --> 7.3.1`
+- Linux-Firmware: `20260916 --> 20261019`
+- Linux-Headers: `7.2.9 --> 7.3.1`
+- Linux-PAM: `1.7.2 --> 1.7.3`
+- LLD: `23.1.2 --> 23.1.5`
+- LLVM: `23.1.2 --> 23.1.5`
+- LMDB: `1.0.1 --> 1.0.2`
+- LVM2: `2.03.42 --> 2.03.44`
+- Mako: `1.4.1 --> 1.4.3`
+- man-pages: `6.19 --> 6.20`
+- MarkupSafe: `3.0.3 --> 3.0.4`
+- maturin: `1.15.0 --> 1.16.0`
+- memtest86plus: `8.10-34-g7726853 --> 9.00`
+- Mesa: `26.2.4 --> 26.2.6`
+- Meson: `1.11.2 --> 1.12.1`
+- meson-python: `0.20.0 --> 0.22.1`
+- Nano: `9.2 --> 9.3`
+- Net-SNMP: `5.9.4 --> 5.9.5.2`
+- ntfs-3g: `2026.7.7 --> 2026.9.28`
+- ntfsprogs-plus: `1.0.0-21-g53943da --> 1.0.0-203-g3fe8904`
+- noto-fonts: `2026.10.01 --> 2026.11.01`
+- noto-fonts-emoji: `2.051 --> 2026-09-24`
+- NSS: `3.129 --> 3.132`
+- nvidia-modules-open: `610.57.03 --> 620.70.06`
+- nvidia-vaapi-driver: `0.0.13 --> 0.0.18`
+- OpenMP: `23.1.2 --> 23.1.5`
+- OpenSSH: `10.4p1 --> 10.6p1`
+- OpenSSL: `4.0.2 --> 4.1.0`
+- parallel: `20250322 --> 20260922`
+- Parted: `3.7 --> 3.8`
+- passim: `0.1.11 --> 0.1.12`
+- Patch: `2.8 --> 2.8.1`
+- patchelf: `0.19.1 --> 0.19.2`
+- PCRE2: `10.48 --> 10.49`
+- pip: `26.2.1 --> 26.2.2`
+- PipeWire: `1.6.9 --> 1.6.10`
+- pkgconf: `3.0.5 --> 3.0.10`
+- Plymouth: `24.004.60-149-g4a3c171d --> 26.134.222`
+- poetry-core: `2.1.2 --> 2.5.0`
+- Polkit: `127 --> 128`
+- Poppler: `26.09.0 --> 26.10.0`
+- PyCairo: `1.29.1 --> 1.29.2`
+- PyGObject: `3.58.0 --> 3.58.1`
+- pyparsing: `3.3.2 --> 3.3.3`
+- pyproject-hooks: `1.2.0 --> 1.3.3`
+- Python: `3.14.7 --> 3.15.2`
+- python-certifi: `2026.06.17 --> 2026.10.19`
+- qemu-guest-agent: `11.1.1 --> 11.1.3`
+- Qpdf: `12.4.1 --> 12.4.2`
+- rdfind: `1.7.0 --> 1.8.0`
+- rsync: `3.4.4 --> 3.5.1`
+- Ruby: `4.0.7 --> 4.0.9`
+- sdl12-compat: `1.2.76 --> 1.2.78`
+- sdl2-compat: `2.32.72 --> 2.32.74`
+- SDL3: `3.4.16 --> 3.4.20`
+- setuptools: `84.0.0 --> 84.2.1`
+- setuptools-rust: `1.12.1 --> 1.13.0`
+- setuptools-scm: `10.1.2 --> 10.3.4`
+- Shadow: `4.20.2 --> 4.20.3`
+- simdutf: `9.2.0 --> 9.3.3`
+- SPIRV-Headers: `1.4.357.0 --> 1.4.363.0`
+- SPIRV-LLVM-Translator: `23.1.1 --> 23.1.2`
+- SPIRV-Tools: `1.4.357.0 --> 1.4.363.0`
+- SQLite: `3.53.4 --> 3.54.1`
+- strace: `7.2 --> 7.3`
+- SVT-AV1: `4.2.0 --> 4.3.0`
+- systemd: `262 --> 262.2`
+- tomli: `2.4.1 --> 2.5.0`
+- tomlkit: `(new package) --> 0.15.2`
+- trove-classifiers: `2026.1.14.14 --> 2026.9.21.13`
+- tzdata: `2026d --> 2026e`
+- Unifont: `17.0.03 --> 18.0.01`
+- upgrade-massos: `0.3.0 --> 0.3.1`
+- UPower: `1.91.4 --> 1.91.5`
+- urllib3: `2.7.0 --> 2.8.0`
+- usbutils: `019 --> 020`
+- util-linux: `2.42.3 --> 2.42.4`
+- vcs-versioning: `2.2.2 --> 2.6.0`
+- Vim: `9.2.1122 --> 9.2.1252`
+- Vulkan-Headers: `1.4.357.0 --> 1.4.363.0`
+- Vulkan-Loader: `1.4.357.0 --> 1.4.363.0`
+- Vulkan-Tools: `1.4.357.0 --> 1.4.363.0`
+- WebKitGTK: `2.54.0 --> 2.54.2`
+- wheel: `0.47.0 --> 0.48.0`
+- WirePlumber: `0.5.17 --> 0.5.18`
+- xdg-dbus-proxy: `0.1.8 --> 0.1.9`
+- xfsprogs: `7.2.0 --> 7.2.1`
+- Xorg-Server: `21.1.24 --> 21.1.25`
+- xorgproto: `2025.1 --> 2026.1`
+- Xwayland: `24.1.13 --> 24.1.14`
+
+Upgraded software (Xfce):
+
+- Firefox: `157.0 --> 159.0.1`
+
+Upgraded software (extras - **NOT** installed by default);
+
+- Snapd: `2.77 --> 2.77.1`
+
 # MassOS 2026.10
 
 Changes:

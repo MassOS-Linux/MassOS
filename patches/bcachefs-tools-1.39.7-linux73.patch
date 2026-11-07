@@ -1,0 +1,141 @@
+From adef3bf68249ac674ddc2cbdfe8c7d0d153e15a8 Mon Sep 17 00:00:00 2001
+From: Kent Overstreet <kent.overstreet@linux.dev>
+Date: Thu, 22 Oct 2026 06:28:05 -0500
+Subject: [PATCH] include: linux/version.h - no kernel version in userspace, a
+ build error
+
+The tools build had no linux/version.h of its own, so LINUX_VERSION_CODE
+in fs/ came from the host's installed uapi headers. With 7.3's installed,
+every version check took its 7.3 branch, and read.c failed on
+bi_iter.bi_offset, which our include/linux/bvec.h doesn't have:
+
+  fs/data/read.c:1161:34: error: 'struct bvec_iter' has no member named 'bi_offset'
+
+A version check picks between kernel APIs, and in userspace the API is
+include/'s, whatever kernel the host has. So our linux/version.h gives
+userspace none: LINUX_VERSION_CODE divides by zero in #if, an error naming
+it, unless the check says by __KERNEL__ which branch userspace takes - as
+the vfs and ec ones already do, being kernel-only.
+
+The five that didn't say now do, each the branch userspace took against
+the 6.18 uapi headers the nix build has: kvmalloc_node_align_noprof() in
+darray.c and util.h, bi_bvec_done in read.c and util.c, and i_state in
+vfs/fs.h.
+
+.gitignore's version.h is the generated top-level one; anchor it, so it
+doesn't match this.
+
+Reported-by: ojab
+Co-Authored-By: Proof of Concept <poc@bcachefs.org>
+---
+ .gitignore              |  4 ++--
+ fs/data/read.c          |  2 +-
+ fs/util/darray.c        |  2 +-
+ fs/util/util.c          |  2 +-
+ fs/util/util.h          |  2 +-
+ fs/vfs/fs.h             |  2 +-
+ include/linux/version.h | 15 +++++++++++++++
+ 7 files changed, 22 insertions(+), 7 deletions(-)
+ create mode 100644 include/linux/version.h
+
+diff --git a/.gitignore b/.gitignore
+index b4e13e6181..7e250f1464 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -6,8 +6,8 @@ bcachefs.5
+ *.so
+ *.d
+ *.a
+-version.h
+-version.h.new
++/version.h
++/version.h.new
+ tags
+ TAGS
+ cscope*
+diff --git a/fs/data/read.c b/fs/data/read.c
+index c0ac61d3fb..87d2834074 100644
+--- a/fs/data/read.c
++++ b/fs/data/read.c
+@@ -1155,7 +1155,7 @@ static void bch2_read_endio(struct bio *bio)
+ 	if (rbio->bounce) {
+ 		rbio->bio.bi_iter.bi_size	= rbio->pick.crc.compressed_size << 9;
+ 		rbio->bio.bi_iter.bi_idx	= 0;
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
++#if !defined(__KERNEL__) || LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+ 		rbio->bio.bi_iter.bi_bvec_done	= 0;
+ #else
+ 		rbio->bio.bi_iter.bi_offset	= 0;
+diff --git a/fs/util/darray.c b/fs/util/darray.c
+index 86467fd26a..5c210813bb 100644
+--- a/fs/util/darray.c
++++ b/fs/util/darray.c
+@@ -24,7 +24,7 @@ int __bch2_darray_resize_noprof(darray_char *d, size_t element_size, size_t new_
+ 			return -ENOMEM;
+ 
+ 		void *old = d->data;
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0)
++#if defined(__KERNEL__) && LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0)
+ 		void *new = likely(bytes < INT_MAX)
+ 			? kvmalloc_noprof(bytes, gfp)
+ 			: vmalloc_noprof(bytes);
+diff --git a/fs/util/util.c b/fs/util/util.c
+index b830876265..bc8ab6bdbb 100644
+--- a/fs/util/util.c
++++ b/fs/util/util.c
+@@ -1037,7 +1037,7 @@ __cold void bch2_bio_to_text(struct printbuf *out, struct bio *bio)
+ 	prt_printf(out, "bi_iter.bi_sector\t%llu\n",	(u64) bio->bi_iter.bi_sector);
+ 	prt_printf(out, "bi_iter.bi_size\t%u\n",	bio->bi_iter.bi_size);
+ 	prt_printf(out, "bi_iter.bi_idx\t%u\n",		bio->bi_iter.bi_idx);
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
++#if !defined(__KERNEL__) || LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0)
+ 	prt_printf(out, "bi_iter.bi_bvec_done\t%u\n",	bio->bi_iter.bi_bvec_done);
+ #else
+ 	prt_printf(out, "bi_iter.bi_offset\t%u\n",	bio->bi_iter.bi_offset);
+diff --git a/fs/util/util.h b/fs/util/util.h
+index cd6a4153e5..8199d24191 100644
+--- a/fs/util/util.h
++++ b/fs/util/util.h
+@@ -96,7 +96,7 @@ static inline size_t buf_nr_bvecs(void *p, size_t len)
+ 
+ static inline void *bch2_kvmalloc_noprof(size_t n, gfp_t flags)
+ {
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0)
++#if defined(__KERNEL__) && LINUX_VERSION_CODE < KERNEL_VERSION(6,18,0)
+ 	void *p = unlikely(n >= INT_MAX)
+ 		? vmalloc_noprof(n)
+ 		: kvmalloc_noprof(n, flags & ~__GFP_ZERO);
+diff --git a/fs/vfs/fs.h b/fs/vfs/fs.h
+index 83136ced3d..b5e6817e51 100644
+--- a/fs/vfs/fs.h
++++ b/fs/vfs/fs.h
+@@ -13,7 +13,7 @@
+ #include <linux/stat.h>
+ #include <linux/version.h>
+ 
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(6,19,0)
++#if !defined(__KERNEL__) || LINUX_VERSION_CODE < KERNEL_VERSION(6,19,0)
+ static inline unsigned inode_state_read(struct inode *inode)
+ {
+ 	return inode->i_state;
+diff --git a/include/linux/version.h b/include/linux/version.h
+new file mode 100644
+index 0000000000..b68d256fc5
+--- /dev/null
++++ b/include/linux/version.h
+@@ -0,0 +1,15 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _LINUX_VERSION_H
++#define _LINUX_VERSION_H
++
++/*
++ * No kernel version in userspace: a check of one picks between kernel APIs,
++ * and here the API is these headers', whatever kernel the host has. Each
++ * check says which branch userspace takes, by __KERNEL__ - one that doesn't
++ * is a build error, a division by zero in #if, naming this.
++ */
++#define LINUX_VERSION_CODE	(1 / LINUX_VERSION_CODE_is_the_kernels_not_userspaces)
++
++#define KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))
++
++#endif /* _LINUX_VERSION_H */

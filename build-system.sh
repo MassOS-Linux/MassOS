@@ -89,14 +89,13 @@ make install
 popd
 rm -rf perl-5.42.2
 # Python (circular deps; rebuilt later).
-tar -xf ../sources/Python-3.14.7.tar.xz
-pushd Python-3.14.7
-patch -Np1 -i ../../patches/python-3.14.5-openssl4.patch
+tar -xf ../sources/Python-3.15.2.tar.xz
+pushd Python-3.15.2
 ./configure --prefix=/usr --enable-shared --without-ensurepip --without-static-libpython --disable-test-modules
 make
 make install
 popd
-rm -rf Python-3.14.7
+rm -rf Python-3.15.2
 # Texinfo (circular deps; rebuilt later).
 tar -xf ../sources/texinfo-7.3.tar.xz
 pushd texinfo-7.3
@@ -106,24 +105,24 @@ make install
 popd
 rm -rf texinfo-7.3
 # util-linux (circular deps; rebuilt later).
-tar -xf ../sources/util-linux-2.42.3.tar.xz
-pushd util-linux-2.42.3
+tar -xf ../sources/util-linux-2.42.4.tar.xz
+pushd util-linux-2.42.4
 ./configure ADJTIME_PATH=/var/lib/hwclock/adjtime --prefix=/usr --sysconfdir=/etc --localstatedir=/var --runstatedir=/run --bindir=/usr/bin --libdir=/usr/lib --sbindir=/usr/bin --disable-static --disable-chfn-chsh --disable-liblastlog2 --disable-login --disable-nologin --disable-pylibmount --disable-runuser --disable-setpriv --disable-su --disable-use-tty-group --with-ntfs-mounttype=ntfs --without-python
 make
 make install
 popd
-rm -rf util-linux-2.42.3
+rm -rf util-linux-2.42.4
 # man-pages.
-tar -xf ../sources/man-pages-6.19.tar.xz
-pushd man-pages-6.19
+tar -xf ../sources/man-pages-6.20.tar.xz
+pushd man-pages-6.20
 rm -rf man3/crypt*
 make -R prefix=/usr GIT=false install
 install -t /usr/share/licenses/man-pages -Dm644 LICENSES/*
 popd
-rm -rf man-pages-6.19
+rm -rf man-pages-6.20
 # iana-etc.
-tar -xf ../sources/iana-etc-20260911.tar.gz
-install -t /etc -Dm644 iana-etc-20260911/{protocols,services}
+tar -xf ../sources/iana-etc-20261022.tar.gz
+install -t /etc -Dm644 iana-etc-20261022/{protocols,services}
 install -dm755 /usr/share/licenses/iana-etc
 cat > /usr/share/licenses/iana-etc/LICENSE << "END"
 Copyright 2017 Jörg Thalheim
@@ -134,11 +133,12 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 END
-rm -rf iana-etc-20260911
+rm -rf iana-etc-20261022
 # Glibc.
 tar -xf ../sources/glibc-2.44.tar.xz
 pushd glibc-2.44
 patch -Np1 -i ../../patches/glibc-2.40-vardirectories.patch
+patch -Np1 -i ../../patches/glibc-2.44-upstreamfixes.patch
 mkdir -p build; pushd build
 echo "rootsbindir=/usr/bin" > configparms
 CFLAGS="" CPPFLAGS="" CXXFLAGS="" LDFLAGS="" ../configure --prefix=/usr --with-pkgversion="MassOS Glibc 2.44" --with-bugurl="https://github.com/MassOS-Linux/MassOS/issues" --enable-kernel=5.10 --enable-stack-protector=strong --disable-nscd --disable-werror libc_cv_slibdir=/usr/lib
@@ -153,7 +153,7 @@ popd; popd
 rm -rf glibc-2.44
 # tzdata.
 mkdir -p tzdata; pushd tzdata
-tar -xf ../../sources/tzdata2026d.tar.gz
+tar -xf ../../sources/tzdata2026e.tar.gz
 mkdir -p /usr/share/zoneinfo/{posix,right}
 for r in etcetera southamerica northamerica europe africa antarctica asia australasia backward; do zic -L /dev/null -d /usr/share/zoneinfo $r; zic -L /dev/null -d /usr/share/zoneinfo/posix $r; zic -L leapseconds -d /usr/share/zoneinfo/right $r; done
 install -t /usr/share/zoneinfo -Dm644 {iso3166,zone{,1970}}.tab
@@ -277,8 +277,8 @@ install -t /usr/share/licenses/flex -Dm644 COPYING
 popd
 rm -rf flex-2.6.4
 # pkconf (replaces pkg-config).
-tar -xf ../sources/pkgconf-3.0.5.tar.xz
-pushd pkgconf-3.0.5
+tar -xf ../sources/pkgconf-3.0.10.tar.xz
+pushd pkgconf-3.0.10
 ./configure --prefix=/usr --disable-static
 make
 make install
@@ -287,7 +287,7 @@ ln -sf pkgconf.1 /usr/share/man/man1/pkg-config.1
 install -t /usr/share/licenses/pkgconf -Dm644 COPYING
 ln -sf pkgconf /usr/share/licenses/pkg-config
 popd
-rm -rf pkgconf-3.0.5
+rm -rf pkgconf-3.0.10
 # Binutils.
 tar -xf ../sources/binutils-2.47.tar.xz
 pushd binutils-2.47
@@ -388,19 +388,19 @@ install -t /usr/share/licenses/libcap -Dm644 License
 popd
 rm -rf libcap-2.78
 # CrackLib.
-tar -xf ../sources/cracklib-2.10.3.tar.bz2
-pushd cracklib-2.10.3
+tar -xf ../sources/cracklib-2.10.4.tar.bz2
+pushd cracklib-2.10.4
 CPPFLAGS="$CPPFLAGS -I/usr/include/$(readlink /usr/bin/python3)" ./configure --prefix=/usr --sbindir=/usr/bin --disable-static --with-python --with-default-dict=/usr/lib/cracklib/pw_dict
 make
 make install
 install -dm755 /usr/lib/cracklib
-bzip2 -cd ../../sources/cracklib-words-2.10.3.bz2 > /usr/share/dict/cracklib-words
+bzip2 -cd ../../sources/cracklib-words-2.10.4.bz2 > /usr/share/dict/cracklib-words
 ln -sf cracklib-words /usr/share/dict/words
 echo "massos" > /usr/share/dict/cracklib-extra-words
 create-cracklib-dict /usr/share/dict/cracklib-words /usr/share/dict/cracklib-extra-words
 install -t /usr/share/licenses/cracklib -Dm644 COPYING.LIB
 popd
-rm -rf cracklib-2.10.3
+rm -rf cracklib-2.10.4
 # Linux-PAM (older autotools version - new Meson version will be built later).
 tar -xf ../sources/Linux-PAM-1.6.1.tar.xz
 pushd Linux-PAM-1.6.1
@@ -430,8 +430,8 @@ install -t /etc/security -Dm644 pam_cap/capability.conf
 popd
 rm -rf libcap-2.78
 # Shadow (initial build; will be rebuilt later to support systemd and AUDIT).
-tar -xf ../sources/shadow-4.20.2.tar.xz
-pushd shadow-4.20.2
+tar -xf ../sources/shadow-4.20.3.tar.xz
+pushd shadow-4.20.3
 patch -Np1 -i ../../patches/shadow-4.20.2-MassOS.patch
 touch /usr/bin/passwd
 ./configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --disable-static --with-bcrypt --with-group-name-max-length=32 --with-yescrypt --without-libbsd --disable-logind
@@ -445,7 +445,7 @@ install -t /etc/pam.d -Dm644 pam.d/*
 rm -f /etc/{limits,login.access}
 install -t /usr/share/licenses/shadow -Dm644 COPYING
 popd
-rm -rf shadow-4.20.2
+rm -rf shadow-4.20.3
 # GCC.
 tar -xf ../sources/gcc-16.2.0.tar.xz
 pushd gcc-16.2.0
@@ -544,14 +544,14 @@ install -t /usr/share/licenses/bison -Dm644 COPYING
 popd
 rm -rf bison-3.8.2
 # PCRE2.
-tar -xf ../sources/pcre2-10.48.tar.bz2
-pushd pcre2-10.48
+tar -xf ../sources/pcre2-10.49.tar.bz2
+pushd pcre2-10.49
 ./configure --prefix=/usr --enable-unicode --enable-jit --enable-pcre2-16 --enable-pcre2-32 --enable-pcre2grep-libz --enable-pcre2grep-libbz2 --enable-pcre2test-libreadline --disable-static
 make
 make install
 install -t /usr/share/licenses/pcre2 -Dm644 LICENCE.md
 popd
-rm -rf pcre2-10.48
+rm -rf pcre2-10.49
 # Grep.
 tar -xf ../sources/grep-3.12.tar.xz
 pushd grep-3.12
@@ -609,14 +609,14 @@ install -t /usr/share/licenses/gperf -Dm644 COPYING
 popd
 rm -rf gperf-3.3
 # Expat.
-tar -xf ../sources/expat-2.8.4.tar.xz
-pushd expat-2.8.4
+tar -xf ../sources/expat-2.9.0.tar.xz
+pushd expat-2.9.0
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/expat -Dm644 COPYING
 popd
-rm -rf expat-2.8.4
+rm -rf expat-2.9.0
 # confuse.
 tar -xf ../sources/confuse-3.3.tar.xz
 pushd confuse-3.3
@@ -663,14 +663,14 @@ install -t /usr/share/licenses/traceroute -Dm644 COPYING{,.LIB}
 popd
 rm -rf traceroute-2.1.6
 # Less.
-tar -xf ../sources/less-704.tar.gz
-pushd less-704
+tar -xf ../sources/less-710.tar.gz
+pushd less-710
 ./configure --prefix=/usr --sysconfdir=/etc --with-regex=pcre2
 make
 make install
 install -t /usr/share/licenses/less -Dm644 COPYING LICENSE
 popd
-rm -rf less-704
+rm -rf less-710
 # Lua.
 tar -xf ../sources/lua-5.4.8.tar.gz
 pushd lua-5.4.8
@@ -800,14 +800,14 @@ install -t /usr/share/licenses/autoconf213 -Dm644 COPYING
 popd
 rm -rf autoconf-2.13
 # Automake.
-tar -xf ../sources/automake-1.18.1.tar.xz
-pushd automake-1.18.1
+tar -xf ../sources/automake-1.19.tar.xz
+pushd automake-1.19
 ./configure --prefix=/usr
 make
 make install
 install -t /usr/share/licenses/automake -Dm644 COPYING
 popd
-rm -rf automake-1.18.1
+rm -rf automake-1.19
 # autoconf-archive.
 tar -xf ../sources/autoconf-archive-2024.10.16.tar.xz
 pushd autoconf-archive-2024.10.16
@@ -873,42 +873,42 @@ install -t /usr/share/licenses/psmisc -Dm644 COPYING
 popd
 rm -rf psmisc-v23.7
 # elfutils.
-tar -xf ../sources/elfutils-0.196.tar.bz2
-pushd elfutils-0.196
+tar -xf ../sources/elfutils-0.197.tar.bz2
+pushd elfutils-0.197
 CFLAGS="" CXXFLAGS="" CPPFLAGS="" LDFLAGS="" ./configure --prefix=/usr --sysconfdir=/etc --program-prefix="eu-" --disable-debuginfod --enable-libdebuginfod=dummy
 make
 make install
 rm -f /usr/lib/lib{asm,dw,elf}.a
 install -t /usr/share/licenses/elfutils -Dm644 COPYING COPYING-GPLV2 COPYING-LGPLV3
 popd
-rm -rf elfutils-0.196
+rm -rf elfutils-0.197
 # libbpf.
-tar -xf ../sources/libbpf-1.6.2.tar.gz
-pushd libbpf-1.6.2/src
+tar -xf ../sources/libbpf-1.8.0.tar.gz
+pushd libbpf-1.8.0/src
 make
 make LIBSUBDIR=lib install
 rm -f /usr/lib/libbpf.a
-install -t /usr/share/licenses/libbpf -Dm644 ../LICENSE{,.BSD-2-Clause,.LGPL-2.1}
+install -t /usr/share/licenses/libbpf -Dm644 ../LICENSE{,.BSD-2-Clause,.LGPL-2.1-only}
 popd
-rm -rf libbpf-1.6.2
+rm -rf libbpf-1.8.0
 # patchelf.
-tar -xf ../sources/patchelf-0.19.1.tar.bz2
-pushd patchelf-0.19.1
+tar -xf ../sources/patchelf-0.19.2.tar.bz2
+pushd patchelf-0.19.2
 ./configure --prefix=/usr
 make
 make install
 install -t /usr/share/licenses/patchelf -Dm644 COPYING
 popd
-rm -rf patchelf-0.19.1
+rm -rf patchelf-0.19.2
 # strace.
-tar -xf ../sources/strace-7.2.tar.xz
-pushd strace-7.2
+tar -xf ../sources/strace-7.3.tar.xz
+pushd strace-7.3
 ./configure --prefix=/usr --with-libdw --enable-mpers=check
 make
 make install
 install -t /usr/share/licenses/strace -Dm644 COPYING LGPL-2.1-or-later
 popd
-rm -rf strace-7.2
+rm -rf strace-7.3
 # libffi.
 tar -xf ../sources/libffi-3.7.1.tar.gz
 pushd libffi-3.7.1
@@ -919,24 +919,24 @@ install -t /usr/share/licenses/libffi -Dm644 LICENSE
 popd
 rm -rf libffi-3.7.1
 # OpenSSL.
-tar -xf ../sources/openssl-4.0.2.tar.gz
-pushd openssl-4.0.2
+tar -xf ../sources/openssl-4.1.0.tar.gz
+pushd openssl-4.1.0
 ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
 make
 sed -i '/INSTALL_LIBS/s/libcrypto.a libssl.a//' Makefile
 make MANSUFFIX=ssl install
 install -t /usr/share/licenses/openssl -Dm644 LICENSE.txt
 popd
-rm -rf openssl-4.0.2
+rm -rf openssl-4.1.0
 # OpenSSL (3.x compat libs - to be removed once VMware is updated to 4.x).
-tar -xf ../sources/openssl-3.6.4.tar.gz
-pushd openssl-3.6.4
+tar -xf ../sources/openssl-3.6.5.tar.gz
+pushd openssl-3.6.5
 ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic no-docs
 make
 install -t /usr/lib -Dm755 lib{crypto,ssl}.so.3
 ldconfig
 popd
-rm -rf openssl-3.6.4
+rm -rf openssl-3.6.5
 # easy-rsa.
 tar -xf ../sources/EasyRSA-3.2.6.tgz
 pushd EasyRSA-3.2.6
@@ -978,9 +978,8 @@ install -t /usr/share/licenses/kmod -Dm644 COPYING
 popd
 rm -rf kmod-34.2
 # Python (initial build; will be rebuilt later to support SQLite and Tk).
-tar -xf ../sources/Python-3.14.7.tar.xz
-pushd Python-3.14.7
-patch -Np1 -i ../../patches/python-3.14.5-openssl4.patch
+tar -xf ../sources/Python-3.15.2.tar.xz
+pushd Python-3.15.2
 ./configure --prefix=/usr --enable-shared --enable-optimizations --with-system-expat --with-system-libmpdec --with-ensurepip --without-static-libpython --disable-test-modules
 make
 make install
@@ -991,15 +990,15 @@ ln -sf python3-config /usr/bin/python-config
 ln -sf pip3 /usr/bin/pip
 install -t /usr/share/licenses/python -Dm644 LICENSE
 popd
-rm -rf Python-3.14.7
+rm -rf Python-3.15.2
 # flit-core.
-tar -xf ../sources/flit_core-4.0.2.tar.gz
-pushd flit_core-4.0.2
+tar -xf ../sources/flit_core-4.2.0.tar.gz
+pushd flit_core-4.2.0
 pip --disable-pip-version-check wheel --no-build-isolation --no-cache-dir --no-deps -w dist .
 pip --disable-pip-version-check install --root-user-action ignore --compile --no-cache-dir --no-index --no-user -f dist flit_core
 install -t /usr/share/licenses/flit-core -Dm644 LICENSE
 popd
-rm -rf flit_core-4.0.2
+rm -rf flit_core-4.2.0
 # packaging.
 tar -xf ../sources/packaging-26.3.tar.gz
 pushd packaging-26.3
@@ -1009,45 +1008,45 @@ install -t /usr/share/licenses/packaging -Dm644 LICENSE{,.APACHE,.BSD}
 popd
 rm -rf packaging-26.3
 # wheel.
-tar -xf ../sources/wheel-0.47.0.tar.gz
-pushd wheel-0.47.0
+tar -xf ../sources/wheel-0.48.0.tar.gz
+pushd wheel-0.48.0
 pip --disable-pip-version-check wheel --no-build-isolation --no-cache-dir --no-deps -w dist .
 pip --disable-pip-version-check install --root-user-action ignore --compile --no-cache-dir --no-index --no-user -f dist wheel
 install -t /usr/share/licenses/wheel -Dm644 LICENSE.txt
 popd
-rm -rf wheel-0.47.0
+rm -rf wheel-0.48.0
 # setuptools.
-tar -xf ../sources/setuptools-84.0.0.tar.gz
-pushd setuptools-84.0.0
+tar -xf ../sources/setuptools-84.2.1.tar.gz
+pushd setuptools-84.2.1
 pip --disable-pip-version-check wheel --no-build-isolation --no-cache-dir --no-deps -w dist .
 pip --disable-pip-version-check install --root-user-action ignore --compile --no-cache-dir --no-index --no-user -f dist setuptools
 install -t /usr/share/licenses/setuptools -Dm644 LICENSE
 popd
-rm -rf setuptools-84.0.0
+rm -rf setuptools-84.2.1
 # pip.
-tar -xf ../sources/pip-26.2.1.tar.gz
-pushd pip-26.2.1
+tar -xf ../sources/pip-26.2.2.tar.gz
+pushd pip-26.2.2
 pip --disable-pip-version-check wheel --no-build-isolation --no-cache-dir --no-deps -w dist .
 pip --disable-pip-version-check install --root-user-action ignore --compile --no-cache-dir --no-index --no-user -f dist pip --upgrade
 install -t /usr/share/licenses/pip -Dm644 LICENSE.txt
 popd
-rm -rf pip-26.2.1
+rm -rf pip-26.2.2
 # pyproject-hooks.
-tar -xf ../sources/pyproject_hooks-1.2.0.tar.gz
-pushd pyproject_hooks-1.2.0
+tar -xf ../sources/pyproject_hooks-1.3.3.tar.gz
+pushd pyproject_hooks-1.3.3
 pip --disable-pip-version-check wheel --no-build-isolation --no-cache-dir --no-deps -w dist .
 pip --disable-pip-version-check install --root-user-action ignore --compile --no-cache-dir --no-index --no-user -f dist pyproject-hooks
 install -t /usr/share/licenses/pyproject-hooks -Dm644 LICENSE
 popd
-rm -rf pyproject_hooks-1.2.0
+rm -rf pyproject_hooks-1.3.3
 # installer.
-tar -xf ../sources/installer-1.0.0.tar.gz
-pushd installer-1.0.0
+tar -xf ../sources/installer-1.1.0.tar.gz
+pushd installer-1.1.0
 pip --disable-pip-version-check wheel --no-build-isolation --no-cache-dir --no-deps -w dist .
 pip --disable-pip-version-check install --root-user-action ignore --compile --no-cache-dir --no-index --no-user -f dist installer
 install -t /usr/share/licenses/installer -Dm644 LICENSE
 popd
-rm -rf installer-1.0.0
+rm -rf installer-1.1.0
 # build.
 tar -xf ../sources/build-1.6.1.tar.gz
 pushd build-1.6.1
@@ -1058,7 +1057,7 @@ popd
 rm -rf build-1.6.1
 # Sphinx (required to build man pages of some packages).
 mkdir -p /root/mbs/extras/sphinx
-tar --no-same-owner --same-permissions -xf ../sources/sphinx-py3.14-20260430-"$MBS_ARCH"-venv-mbs.tar.xz -C /root/mbs/extras/sphinx --strip-components=1
+tar --no-same-owner --same-permissions -xf ../sources/sphinx-py3.15-20261107-"$MBS_ARCH"-venv-mbs.tar.xz -C /root/mbs/extras/sphinx --strip-components=1
 # Ninja.
 tar -xf ../sources/ninja-1.13.2.tar.gz
 pushd ninja-1.13.2
@@ -1070,42 +1069,40 @@ install -t /usr/share/licenses/ninja -Dm644 COPYING
 popd
 rm -rf ninja-1.13.2
 # Meson.
-tar -xf ../sources/meson-1.11.2.tar.gz
-pushd meson-1.11.2
+tar -xf ../sources/meson-1.12.1.tar.gz
+pushd meson-1.12.1
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/bash-completion/completions -Dm644 data/shell-completions/bash/meson
 install -t /usr/share/zsh/site-functions -Dm644 data/shell-completions/zsh/_meson
 install -t /usr/share/licenses/meson -Dm644 COPYING
 popd
-rm -rf meson-1.11.2
+rm -rf meson-1.12.1
 # calver.
-tar -xf ../sources/calver-2025.04.02.tar.gz
-pushd calver-2025.04.02
-echo "Version: 2025.04.02" > PKG-INFO
+tar -xf ../sources/calver-2025.10.20.tar.gz
+pushd calver-2025.10.20
+echo "Version: 2025.10.20" > PKG-INFO
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/calver -Dm644 LICENSE
 popd
-rm -rf calver-2025.04.02
+rm -rf calver-2025.10.20
 # tomli.
-tar -xf ../sources/tomli-2.4.1.tar.gz
-pushd tomli-2.4.1
-sed -i 's/,<4//' pyproject.toml
+tar -xf ../sources/tomli-2.5.0.tar.gz
+pushd tomli-2.5.0
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/tomli -Dm644 LICENSE
 popd
-rm -rf tomli-2.4.1
+rm -rf tomli-2.5.0
 # PyParsing.
-tar -xf ../sources/pyparsing-3.3.2.tar.gz
-pushd pyparsing-3.3.2
-sed -i 's/,<4//' pyproject.toml
+tar -xf ../sources/pyparsing-3.3.3.tar.gz
+pushd pyparsing-3.3.3
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/pyparsing -Dm644 LICENSE
 popd
-rm -rf pyparsing-3.3.2
+rm -rf pyparsing-3.3.3
 # pycparser.
 tar -xf ../sources/pycparser-release_v2.23.tar.gz
 pushd pycparser-release_v2.23
@@ -1140,21 +1137,21 @@ install -t /usr/share/licenses/typing-extensions -Dm644 LICENSE
 popd
 rm -rf typing_extensions-4.16.0
 # vcs-versioning.
-tar -xf ../sources/vcs_versioning-2.2.2.tar.gz
-pushd vcs_versioning-2.2.2
+tar -xf ../sources/vcs_versioning-2.6.0.tar.gz
+pushd vcs_versioning-2.6.0
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/vcs-versioning -Dm644 LICENSE.txt
 popd
-rm -rf vcs_versioning-2.2.2
+rm -rf vcs_versioning-2.6.0
 # setuptools-scm.
-tar -xf ../sources/setuptools_scm-10.1.2.tar.gz
-pushd setuptools_scm-10.1.2
+tar -xf ../sources/setuptools_scm-10.3.4.tar.gz
+pushd setuptools_scm-10.3.4
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/setuptools-scm -Dm644 LICENSE
 popd
-rm -rf setuptools_scm-10.1.2
+rm -rf setuptools_scm-10.3.4
 # pytz.
 tar -xf ../sources/pytz-2026.2.tar.gz
 pushd pytz-2026.2
@@ -1180,20 +1177,53 @@ install -t /usr/share/licenses/pluggy -Dm644 LICENSE
 popd
 rm -rf pluggy-1.6.0
 # trove-classifiers.
-tar -xf ../sources/trove-classifiers-2026.1.14.14.tar.gz
-pushd trove-classifiers-2026.1.14.14
+tar -xf ../sources/trove-classifiers-2026.9.21.13.tar.gz
+pushd trove-classifiers-2026.9.21.13
+echo "Version: 2026.9.21.13" > PKG-INFO
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 popd
-rm -rf trove-classifiers-2026.1.14.14
+rm -rf trove-classifiers-2026.9.21.13
+# lark.
+tar -xf ../sources/lark-1.3.1.tar.gz
+pushd lark-1.3.1
+python -m build -nw -o dist
+python -m installer --compile-bytecode 1 dist/*.whl
+install -t /usr/share/licenses/lark -Dm644 LICENSE
+popd
+rm -rf lark-1.3.1
+# fastjsonschema.
+tar -xf ../sources/fastjsonschema-2.22.3.tar.gz
+pushd fastjsonschema-2.22.3
+python -m build -nw -o dist
+python -m installer --compile-bytecode 1 dist/*.whl
+install -t /usr/share/licenses/fastjsonschema -Dm644 LICENSE
+popd
+rm -rf fastjsonschema-2.22.3
+# poetry-core.
+tar -xf ../sources/poetry_core-2.5.0.tar.gz
+pushd poetry_core-2.5.0
+python -m build -nw -o dist
+python -m installer --compile-bytecode 1 dist/*.whl
+install -t /usr/share/licenses/poetry-core -Dm644 LICENSE
+popd
+rm -rf poetry_core-2.5.0
+# tomlkit.
+tar -xf ../sources/tomlkit-0.15.2.tar.gz
+pushd tomlkit-0.15.2
+python -m build -nw -o dist
+python -m installer --compile-bytecode 1 dist/*.whl
+install -t /usr/share/licenses/tomlkit -Dm644 LICENSE
+popd
+rm -rf tomlkit-0.15.2
 # hatchling.
-tar -xf ../sources/hatchling-1.30.1.tar.gz
-pushd hatchling-1.30.1
+tar -xf ../sources/hatchling-1.33.0.tar.gz
+pushd hatchling-1.33.0
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/hatching -Dm644 LICENSE.txt
 popd
-rm -rf hatchling-1.30.1
+rm -rf hatchling-1.33.0
 # hatch-vcs.
 tar -xf ../sources/hatch-vcs-0.5.0.tar.gz
 pushd hatch-vcs-0.5.0
@@ -1301,8 +1331,8 @@ install -t /usr/share/licenses/file -Dm644 COPYING
 popd
 rm -rf file-5.48
 # Coreutils.
-tar -xf ../sources/coreutils-9.11.tar.xz
-pushd coreutils-9.11
+tar -xf ../sources/coreutils-9.12.tar.xz
+pushd coreutils-9.12
 ./configure --prefix=/usr --enable-no-install-program=hostname,kill,uptime --with-packager=MassOS
 make
 make install
@@ -1311,7 +1341,7 @@ sed -i 's/"1"/"8"/' /usr/share/man/man8/chroot.8
 dircolors -p > /etc/dircolors
 install -t /usr/share/licenses/coreutils -Dm644 COPYING
 popd
-rm -rf coreutils-9.11
+rm -rf coreutils-9.12
 # Diffutils.
 tar -xf ../sources/diffutils-3.12.tar.xz
 pushd diffutils-3.12
@@ -1340,17 +1370,18 @@ install -t /usr/share/licenses/findutils -Dm644 COPYING
 popd
 rm -rf findutils-4.11.0
 # Groff.
-tar -xf ../sources/groff-1.24.1.tar.gz
-pushd groff-1.24.1
+tar -xf ../sources/groff-1.24.2.tar.gz
+pushd groff-1.24.2
 ./configure --prefix=/usr
 make -j1
 make install
 install -t /usr/share/licenses/groff -Dm644 COPYING LICENSES
 popd
-rm -rf groff-1.24.1
+rm -rf groff-1.24.2
 # Gzip.
-tar -xf ../sources/gzip-1.14.tar.xz
-pushd gzip-1.14
+tar -xf ../sources/gzip-1.15.tar.xz
+pushd gzip-1.15
+patch -Np1 -i ../../patches/gzip-1.15-upstreamfix.patch
 grep -rl bug-gzip@gnu.org | xargs sed -i 's|bug-gzip@gnu.org|https://github.com/MassOS-Linux/MassOS/issues|g'
 autoreconf -fi
 ./configure --prefix=/usr
@@ -1358,7 +1389,7 @@ make
 make install
 install -t /usr/share/licenses/gzip -Dm644 COPYING
 popd
-rm -rf gzip-1.14
+rm -rf gzip-1.15
 # Texinfo.
 tar -xf ../sources/texinfo-7.3.tar.xz
 pushd texinfo-7.3
@@ -1380,14 +1411,14 @@ install -t /usr/share/licenses/sharutils -Dm644 COPYING
 popd
 rm -rf sharutils-4.15.2
 # LMDB.
-tar -xf ../sources/LMDB_1.0.1.tar.gz
-pushd lmdb-LMDB_1.0.1/libraries/liblmdb
+tar -xf ../sources/LMDB_1.0.2.tar.gz
+pushd lmdb-LMDB_1.0.2/libraries/liblmdb
 make CFLAGS="$CFLAGS"
 sed -i 's| liblmdb.a||' Makefile
 make prefix=/usr install
 install -t /usr/share/licenses/lmdb -Dm644 COPYRIGHT LICENSE
 popd
-rm -rf lmdb-LMDB_1.0.1
+rm -rf lmdb-LMDB_1.0.2
 # Cyrus-SASL (will be rebuilt later to support krb5 and OpenLDAP).
 tar -xf ../sources/cyrus-sasl-2.1.28.tar.gz
 pushd cyrus-sasl-2.1.28
@@ -1442,6 +1473,7 @@ rm -rf nftables-1.1.1
 # iptables.
 tar -xf ../sources/iptables-1.8.13.tar.xz
 pushd iptables-1.8.13
+patch -Np1 -i ../../patches/iptables-1.8.13-upstreamfix.patch
 ./configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --enable-libipq --enable-nftables
 make
 make install
@@ -1449,13 +1481,13 @@ install -t /usr/share/licenses/iptables -Dm644 COPYING
 popd
 rm -rf iptables-1.8.13
 # IPRoute2.
-tar -xf ../sources/iproute2-7.2.0.tar.xz
-pushd iproute2-7.2.0
+tar -xf ../sources/iproute2-7.3.0.tar.xz
+pushd iproute2-7.3.0
 make
 make SBINDIR=/usr/bin install
 install -t /usr/share/licenses/iproute2 -Dm644 COPYING
 popd
-rm -rf iproute2-7.2.0
+rm -rf iproute2-7.3.0
 # ethtool.
 tar -xf ../sources/ethtool-6.14.tar.xz
 pushd ethtool-6.14
@@ -1496,8 +1528,8 @@ install -t /usr/share/licenses/libunwind -Dm644 COPYING
 popd
 rm -rf libunwind-1.8.3
 # libuv.
-tar -xf ../sources/libuv-v1.52.1.tar.gz
-pushd libuv-v1.52.1
+tar -xf ../sources/libuv-v1.53.0.tar.gz
+pushd libuv-v1.53.0
 ./autogen.sh
 ./configure --prefix=/usr --disable-static
 make
@@ -1506,7 +1538,7 @@ make install
 install -t /usr/share/man/man1 -Dm644 docs/build/man/libuv.1
 install -t /usr/share/licenses/libuv -Dm644 LICENSE
 popd
-rm -rf libuv-v1.52.1
+rm -rf libuv-v1.53.0
 # libyaml.
 tar -xf ../sources/yaml-0.2.5.tar.gz
 pushd yaml-0.2.5
@@ -1537,14 +1569,14 @@ install -t /usr/share/licenses/ed -Dm644 COPYING
 popd
 rm -rf ed-1.22.6
 # Patch.
-tar -xf ../sources/patch-2.8.tar.xz
-pushd patch-2.8
+tar -xf ../sources/patch-2.8.1.tar.xz
+pushd patch-2.8.1
 ./configure --prefix=/usr
 make
 make install
 install -t /usr/share/licenses/patch -Dm644 COPYING
 popd
-rm -rf patch-2.8
+rm -rf patch-2.8.1
 # tar.
 tar -xf ../sources/tar-1.35.tar.xz
 pushd tar-1.35
@@ -1556,8 +1588,8 @@ install -t /usr/share/licenses/tar -Dm644 COPYING
 popd
 rm -rf tar-1.35
 # Nano.
-tar -xf ../sources/nano-9.2.tar.xz
-pushd nano-9.2
+tar -xf ../sources/nano-9.3.tar.xz
+pushd nano-9.3
 ./configure --prefix=/usr --sysconfdir=/etc --enable-utf8
 make
 make install
@@ -1565,7 +1597,7 @@ cp doc/sample.nanorc /etc/nanorc
 sed -i '0,/# include/{s/# include/include/}' /etc/nanorc
 install -t /usr/share/licenses/nano -Dm644 COPYING
 popd
-rm -rf nano-9.2
+rm -rf nano-9.3
 # dos2unix.
 tar -xf ../sources/dos2unix-7.5.7.tar.gz
 pushd dos2unix-7.5.7
@@ -1584,13 +1616,13 @@ install -t /usr/share/licenses/docutils -Dm644 COPYING.rst
 popd
 rm -rf docutils-0.23
 # MarkupSafe.
-tar -xf ../sources/markupsafe-3.0.3.tar.gz
-pushd markupsafe-3.0.3
+tar -xf ../sources/markupsafe-3.0.4.tar.gz
+pushd markupsafe-3.0.4
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/markupsafe -Dm644 LICENSE.txt
 popd
-rm -rf markupsafe-3.0.3
+rm -rf markupsafe-3.0.4
 # Jinja2.
 tar -xf ../sources/jinja2-3.1.6.tar.gz
 pushd jinja2-3.1.6
@@ -1601,13 +1633,13 @@ install -t /usr/share/licenses/jinja2 -Dm644 LICENSE.txt
 popd
 rm -rf jinja2-3.1.6
 # Mako.
-tar -xf ../sources/mako-1.4.1.tar.gz
-pushd mako-rel_1_4_1
+tar -xf ../sources/mako-1.4.3.tar.gz
+pushd mako-rel_1_4_3
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/mako -Dm644 LICENSE
 popd
-rm -rf mako-rel_1_4_1
+rm -rf mako-rel_1_4_3
 # pyxdg.
 tar -xf ../sources/pyxdg-0.28.tar.gz
 pushd pyxdg-0.28
@@ -1690,30 +1722,6 @@ python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/importlib-metadata -Dm644 LICENSE
 popd
 rm -rf importlib_metadata-8.6.1
-# lark.
-tar -xf ../sources/lark-1.2.2.tar.gz
-pushd lark-1.2.2
-python -m build -nw -o dist
-python -m installer --compile-bytecode 1 dist/*.whl
-install -t /usr/share/licenses/lark -Dm644 LICENSE
-popd
-rm -rf lark-1.2.2
-# fastjsonschema.
-tar -xf ../sources/fastjsonschema-2.21.1.tar.gz
-pushd fastjsonschema-2.21.1
-python -m build -nw -o dist
-python -m installer --compile-bytecode 1 dist/*.whl
-install -t /usr/share/licenses/fastjsonschema -Dm644 LICENSE
-popd
-rm -rf fastjsonschema-2.21.1
-# poetry-core.
-tar -xf ../sources/poetry_core-2.1.2.tar.gz
-pushd poetry_core-2.1.2
-python -m build -nw -o dist
-python -m installer --compile-bytecode 1 dist/*.whl
-install -t /usr/share/licenses/poetry-core -Dm644 LICENSE
-popd
-rm -rf poetry_core-2.1.2
 # Markdown.
 tar -xf ../sources/markdown-3.10.2.tar.gz
 pushd markdown-3.10.2
@@ -1756,13 +1764,13 @@ head -n32 README.md | tail -n28 | install -Dm644 /dev/stdin /usr/share/licenses/
 popd
 rm -rf ply-3.11
 # Cython.
-tar -xf ../sources/cython-3.3.0.tar.gz
-pushd cython-3.3.0
+tar -xf ../sources/cython-3.3.1.tar.gz
+pushd cython-3.3.1
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/cython -Dm644 {COPYING,LICENSE}.txt
 popd
-rm -rf cython-3.3.0
+rm -rf cython-3.3.1
 # PyYAML.
 tar -xf ../sources/pyyaml-6.0.3.tar.gz
 pushd pyyaml-6.0.3
@@ -1911,7 +1919,7 @@ install -t /usr/share/licenses/jq -Dm644 COPYING
 popd
 rm -rf jq-1.8.0
 # ICU.
-tar -xf ../sources/icu4c-78.3-sources.tgz
+tar -xf ../sources/icu4c-79.1-sources.tgz
 pushd icu/source
 ./configure --prefix=/usr
 make
@@ -2058,14 +2066,14 @@ install -t /usr/share/licenses/libxml2 -Dm644 Copyright
 popd
 rm -rf libxml2-2.15.4
 # libarchive.
-tar -xf ../sources/libarchive-3.8.9.tar.xz
-pushd libarchive-3.8.9
+tar -xf ../sources/libarchive-3.8.11.tar.xz
+pushd libarchive-3.8.11
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libarchive -Dm644 COPYING
 popd
-rm -rf libarchive-3.8.9
+rm -rf libarchive-3.8.11
 # Docbook XML 4.5.
 mkdir docbook-xml-4.5
 pushd docbook-xml-4.5
@@ -2442,17 +2450,17 @@ install -t /usr/share/licenses/efitools -Dm644 COPYING
 popd
 rm -rf efitools-1.9.2
 # hwdata.
-tar -xf ../sources/hwdata-0.411.tar.gz
-pushd hwdata-0.411
+tar -xf ../sources/hwdata-0.412.tar.gz
+pushd hwdata-0.412
 ./configure --prefix=/usr --disable-blacklist
 make
 make install
 install -t /usr/share/licenses/hwdata -Dm644 COPYING
 popd
-rm -rf hwdata-0.411
+rm -rf hwdata-0.412
 # systemd (initial build; will be rebuilt later to support more features).
-tar -xf ../sources/systemd-262.tar.gz
-pushd systemd-262
+tar -xf ../sources/systemd-262.2.tar.gz
+pushd systemd-262.2
 meson setup build --prefix=/usr --sbindir=bin --sysconfdir=/etc --localstatedir=/var --buildtype=minsize -Dmode=release -Dversion-tag="$(cat meson.version)-massos" -Dshared-lib-tag="$(cat meson.version)-massos" -Dsbat-distro-version="$(cat meson.version)-massos" -Dsbat-distro-url=https://massos.org -Dbpf-framework=disabled -Ddefault-compression=zstd -Ddefault-dnssec=no -Ddev-kvm-mode=0660 -Ddns-over-tls=openssl -Dfallback-hostname=massos -Dfirstboot=false -Dhomed=disabled -Dinitrd=true -Dinstall-tests=false -Dkernel-install=false -Dman=enabled -Dpamconfdir=/etc/pam.d -Drpmmacrosdir=no -Dsysupdate=disabled -Dsysusers=true -Dtests=false -Dtpm=true -Dtty-gid=5 -Dukify=disabled -Duserdb=false -Dvmlinux-h=disabled
 ninja -C build
 ninja -C build install
@@ -2493,7 +2501,7 @@ install -t /usr/lib/systemd/system -Dm644 ../../extras/systemd-units/*
 systemctl enable gpm
 install -t /usr/share/licenses/systemd -Dm644 LICENSE.{GPL2,LGPL2.1} LICENSES/*
 popd
-rm -rf systemd-262
+rm -rf systemd-262.2
 # D-Bus (initial build; will be rebuilt later for more features).
 tar -xf ../sources/dbus-1.16.2.tar.xz
 pushd dbus-1.16.2
@@ -2525,8 +2533,8 @@ install -t /usr/share/licenses/procps-ng -Dm644 COPYING COPYING.LIB
 popd
 rm -rf procps-ng-4.0.6
 # util-linux.
-tar -xf ../sources/util-linux-2.42.3.tar.xz
-pushd util-linux-2.42.3
+tar -xf ../sources/util-linux-2.42.4.tar.xz
+pushd util-linux-2.42.4
 ./configure ADJTIME_PATH=/var/lib/hwclock/adjtime --prefix=/usr --sysconfdir=/etc --localstatedir=/var --runstatedir=/run --bindir=/usr/bin --libdir=/usr/lib --sbindir=/usr/bin --disable-chfn-chsh --disable-login --disable-nologin --disable-su --disable-setpriv --disable-runuser --disable-pylibmount --disable-liblastlog2 --disable-static --with-ntfs-mounttype=ntfs --without-python
 make
 make install
@@ -2534,7 +2542,7 @@ systemd-sysusers
 systemctl enable uuidd.socket
 install -t /usr/share/licenses/util-linux -Dm644 COPYING
 popd
-rm -rf util-linux-2.42.3
+rm -rf util-linux-2.42.4
 # FUSE2.
 tar -xf ../sources/fuse-2.9.9.tar.gz
 pushd fuse-2.9.9
@@ -2675,7 +2683,7 @@ tar -xf ../sources/make-ca-1.16.1.tar.gz
 pushd make-ca-1.16.1
 make SBINDIR=/usr/bin install
 mkdir -p /etc/ssl/local
-tar -xf ../../sources/nss-3.129.tar.gz nss-3.129/nss/lib/ckfw/builtins/certdata.txt --strip-components=5
+tar -xf ../../sources/nss-3.132.tar.gz nss-3.132/nss/lib/ckfw/builtins/certdata.txt --strip-components=5
 install -t /usr/share/massos/certs -Dm644 certdata.txt
 make-ca -fC /usr/share/massos/certs/certdata.txt
 systemctl enable update-pki.timer
@@ -2700,14 +2708,14 @@ install -t /usr/share/licenses/mdadm -Dm644 COPYING
 popd
 rm -rf mdadm-4.6
 # LVM2.
-tar -xf ../sources/LVM2.2.03.42.tgz
-pushd LVM2.2.03.42
+tar -xf ../sources/LVM2.2.03.44.tgz
+pushd LVM2.2.03.44
 ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --enable-cmdlib --enable-dmeventd --enable-lvmpolld --enable-pkgconfig --enable-readline --enable-udev_rules --enable-udev_sync --with-thin=internal
 make
 make install install_systemd_units
 install -t /usr/share/licenses/lvm2 -Dm644 COPYING{,.BSD,.LIB}
 popd
-rm -rf LVM2.2.03.42
+rm -rf LVM2.2.03.44
 # dmraid.
 tar -xf ../sources/dmraid-1.0.0.rc16-3.tar.bz2
 pushd dmraid/1.0.0.rc16-3/dmraid
@@ -2740,23 +2748,23 @@ install -t /usr/share/licenses/hwinfo -Dm644 COPYING
 popd
 rm -rf hwinfo-25.5
 # btrfs-progs.
-tar -xf ../sources/btrfs-progs-v7.1.tar.xz
-pushd btrfs-progs-v7.1
+tar -xf ../sources/btrfs-progs-v7.3.tar.xz
+pushd btrfs-progs-v7.3
 ./configure --prefix=/usr --sbindir=/usr/bin --disable-static
 make
 make install
 install -t /usr/share/licenses/btrfs-progs -Dm644 COPYING
 popd
-rm -rf btrfs-progs-v7.1
+rm -rf btrfs-progs-v7.3
 # inih.
-tar -xf ../sources/inih-r62.tar.gz
-pushd inih-r62
+tar -xf ../sources/inih-r63.tar.gz
+pushd inih-r63
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/inih -Dm644 LICENSE.txt
 popd
-rm -rf inih-r62
+rm -rf inih-r63
 # Userspace-RCU.
 tar -xf ../sources/userspace-rcu-0.15.7.tar.bz2
 pushd userspace-rcu-0.15.7
@@ -2767,15 +2775,15 @@ install -t /usr/share/licenses/userspace-rcu -Dm644 LICENSE.md lgpl-relicensing.
 popd
 rm -rf userspace-rcu-0.15.7
 # xfsprogs.
-tar -xf ../sources/xfsprogs-7.2.0.tar.xz
-pushd xfsprogs-7.2.0
+tar -xf ../sources/xfsprogs-7.2.1.tar.xz
+pushd xfsprogs-7.2.1
 ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --with-systemd-unit-dir=/usr/lib/systemd/system --enable-editline
 make
 make -j1 PKG_USER=root PKG_GROUP=root install install-dev
 rm -f /usr/lib/libhandle.{l,}a
 install -t /usr/share/licenses/xfsprogs -Dm644 debian/copyright
 popd
-rm -rf xfsprogs-7.2.0
+rm -rf xfsprogs-7.2.1
 # f2fs-tools.
 tar -xf ../sources/f2fs-tools-1.16.0.tar.gz
 pushd f2fs-tools-1.16.0
@@ -2809,25 +2817,25 @@ install -t /usr/share/licenses/reiserfsprogs -Dm644 COPYING
 popd
 rm -rf reiserfsprogs-3.6.27
 # ntfs-3g.
-tar -xf ../sources/ntfs-3g-2026.7.7.tar.gz
-pushd ntfs-3g-2026.7.7
+tar -xf ../sources/ntfs-3g-2026.9.28.tar.gz
+pushd ntfs-3g-2026.9.28
 ./autogen.sh
 ./configure --prefix=/usr --sbindir=/usr/bin --disable-static --with-fuse=external
 make
 make install
 install -t /usr/share/licenses/ntfs-3g -Dm644 COPYING COPYING.LIB
 popd
-rm -rf ntfs-3g-2026.7.7
+rm -rf ntfs-3g-2026.9.28
 # ntfsprogs-plus.
-tar -xf ../sources/ntfsprogs-plus-1.0.0-21-g53943da.tar.xz
-pushd ntfsprogs-plus-1.0.0-21-g53943da
+tar -xf ../sources/ntfsprogs-plus-1.0.0-203-g3fe8904.tar.xz
+pushd ntfsprogs-plus-1.0.0-203-g3fe8904
 ./configure --prefix=/usr --exec-prefix=/usr --sbindir=/usr/bin --disable-static
 sed -e 's|$(sbindir)/mkntfs|mkntfs|' -e 's|$(sbindir)/ntfsck|ntfsck|' -i src/Makefile
 make
 make install
 install -t /usr/share/licenses/ntfsprogs-plus -Dm644 COPYING COPYING.LIB
 popd
-rm -rf ntfsprogs-plus-1.0.0-21-g53943da
+rm -rf ntfsprogs-plus-1.0.0-203-g3fe8904
 # exfatprogs.
 tar -xf ../sources/exfatprogs-1.2.8.tar.xz
 pushd exfatprogs-1.2.8
@@ -2875,14 +2883,14 @@ install -t /usr/share/licenses/fakeroot -Dm644 COPYING
 popd
 rm -rf fakeroot-upstream-1.38.1
 # Parted.
-tar -xf ../sources/parted-3.7.tar.xz
-pushd parted-3.7
+tar -xf ../sources/parted-3.8.tar.xz
+pushd parted-3.8
 ./configure --prefix=/usr --sbindir=/usr/bin --disable-static
 make
 make install
 install -t /usr/share/licenses/parted -Dm644 COPYING
 popd
-rm -rf parted-3.7
+rm -rf parted-3.8
 # Popt.
 tar -xf ../sources/popt-popt-1.19-release.tar.gz
 pushd popt-popt-1.19-release
@@ -2967,42 +2975,60 @@ ln -sf xxhsum.1 /usr/share/man/man1/xxh128sum.1
 install -t /usr/share/licenses/xxhash -Dm644 LICENSE
 popd
 rm -rf xxHash-0.8.3
+# libunistring.
+tar -xf ../sources/libunistring-1.5.tar.xz
+pushd libunistring-1.5
+./configure --prefix=/usr --disable-static
+make
+make install
+install -t /usr/share/licenses/libunistring -Dm644 COPYING COPYING.LIB
+popd
+rm -rf libunistring-1.5
+# libidn2.
+tar -xf ../sources/libidn2-2.3.8.tar.gz
+pushd libidn2-2.3.8
+./configure --prefix=/usr --disable-static
+make
+make install
+install -t /usr/share/licenses/libidn2 -Dm644 COPYING COPYINGv2 COPYING.LESSERv3 COPYING.unicode
+popd
+rm -rf libidn2-2.3.8
 # rsync.
-tar -xf ../sources/rsync-3.4.4.tar.gz
-pushd rsync-3.4.4
+tar -xf ../sources/rsync-3.5.1.tar.gz
+pushd rsync-3.5.1
 ./configure --prefix=/usr --without-included-popt --without-included-zlib
 make
 make install
 install -t /usr/share/licenses/rsync -Dm644 COPYING
 popd
-rm -rf rsync-3.4.4
+rm -rf rsync-3.5.1
 # libnghttp2.
-tar -xf ../sources/nghttp2-1.70.0.tar.xz
-pushd nghttp2-1.70.0
+tar -xf ../sources/nghttp2-1.71.0.tar.xz
+pushd nghttp2-1.71.0
 ./configure --prefix=/usr --disable-static --enable-lib-only
 make
 make install
 install -t /usr/share/licenses/libnghttp2 -Dm644 COPYING
 popd
-rm -rf nghttp2-1.70.0
+rm -rf nghttp2-1.71.0
 # libnghttp3.
-tar -xf ../sources/nghttp3-1.18.0.tar.xz
-pushd nghttp3-1.18.0
+tar -xf ../sources/nghttp3-1.19.0.tar.xz
+pushd nghttp3-1.19.0
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libnghttp3 -Dm644 COPYING
 popd
-rm -rf nghttp3-1.18.0
+rm -rf nghttp3-1.19.0
 # curl (initial build for circular deps - rebuilt later for far more features).
-tar -xf ../sources/curl-8.22.0.tar.xz
-pushd curl-8.22.0
+tar -xf ../sources/curl-8.23.0.tar.xz
+pushd curl-8.23.0
 ./configure --prefix=/usr --disable-static --disable-threaded-resolver --without-libpsl --with-openssl --with-ca-path=/etc/ssl/certs
 make
 make install
 install -t /usr/share/licenses/curl -Dm644 COPYING
 popd
-rm -rf curl-8.22.0
+rm -rf curl-8.23.0
 # jsoncpp.
 tar -xf ../sources/jsoncpp-1.9.6.tar.gz
 pushd jsoncpp-1.9.6
@@ -3023,18 +3049,18 @@ install -t /usr/share/licenses/rhash -Dm644 COPYING
 popd
 rm -rf RHash-1.4.5
 # CMake.
-tar -xf ../sources/cmake-4.4.3.tar.gz
-pushd cmake-4.4.3
+tar -xf ../sources/cmake-4.4.5.tar.gz
+pushd cmake-4.4.5
 sed -i 's/"lib64"/"lib"/' Modules/GNUInstallDirs.cmake
 ./bootstrap --prefix=/usr --parallel=$(nproc) --generator=Ninja --docdir=/share/doc/cmake --mandir=/share/man --system-libs --no-system-cppdap --sphinx-man
 ninja
 ninja install
 install -t /usr/share/licenses/cmake -Dm644 LICENSE.rst
 popd
-rm -rf cmake-4.4.3
+rm -rf cmake-4.4.5
 # brotli.
-tar -xf ../sources/brotli-1.2.0.tar.gz
-pushd brotli-1.2.0
+tar -xf ../sources/brotli-1.2.1.tar.gz
+pushd brotli-1.2.1
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DBROTLI_DISABLE_TESTS=TRUE -Wno-dev -G Ninja -B build
 ninja -C build
 python -m build -nw -o dist
@@ -3042,16 +3068,16 @@ ninja -C build install
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/brotli -Dm644 LICENSE
 popd
-rm -rf brotli-1.2.0
+rm -rf brotli-1.2.1
 # c-ares.
-tar -xf ../sources/c-ares-1.34.8.tar.gz
-pushd c-ares-1.34.8
+tar -xf ../sources/c-ares-1.34.9.tar.gz
+pushd c-ares-1.34.9
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/c-ares -Dm644 LICENSE.md
 popd
-rm -rf c-ares-1.34.8
+rm -rf c-ares-1.34.9
 # utfcpp.
 tar -xf ../sources/utfcpp-4.2.0.tar.gz
 pushd utfcpp-4.2.0
@@ -3062,23 +3088,23 @@ install -t /usr/share/licenses/utfcpp -Dm644 LICENSE
 popd
 rm -rf utfcpp-4.2.0
 # fast-float.
-tar -xf ../sources/fast_float-8.3.0.tar.gz
-pushd fast_float-8.3.0
+tar -xf ../sources/fast_float-8.3.3.tar.gz
+pushd fast_float-8.3.3
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/fast-float -Dm644 LICENSE-{APACHE,BOOST,MIT}
 popd
-rm -rf fast_float-8.3.0
+rm -rf fast_float-8.3.3
 # simdutf.
-tar -xf ../sources/simdutf-9.2.0.tar.gz
-pushd simdutf-9.2.0
+tar -xf ../sources/simdutf-9.3.3.tar.gz
+pushd simdutf-9.3.3
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=ON -DSIMDUTF_TESTS=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/simdutf -Dm644 LICENSE-{APACHE,MIT}
 popd
-rm -rf simdutf-9.2.0
+rm -rf simdutf-9.3.3
 # yyjson.
 tar -xf ../sources/yyjson-0.13.0.tar.gz
 pushd yyjson-0.13.0
@@ -3146,6 +3172,7 @@ rm -rf tpm2-tss-4.2.0
 # tpm2-tools.
 tar -xf ../sources/tpm2-tools-5.8.tar.gz
 pushd tpm2-tools-5.8
+patch -Np1 -i ../../patches/tpm2-tools-5.8-openssl41.patch
 ./configure --prefix=/usr
 make
 make install
@@ -3169,13 +3196,13 @@ install -t /usr/share/licenses/tcl -Dm644 ../license.terms
 popd
 rm -rf tcl8.6.18
 # SQLite.
-tar -xf ../sources/sqlite-autoconf-3530400.tar.gz
-pushd sqlite-autoconf-3530400
+tar -xf ../sources/sqlite-autoconf-3540100.tar.gz
+pushd sqlite-autoconf-3540100
 CPPFLAGS="$CPPFLAGS -DSQLITE_ENABLE_COLUMN_METADATA=1 -DSQLITE_ENABLE_UNLOCK_NOTIFY=1 -DSQLITE_ENABLE_DBSTAT_VTAB=1 -DSQLITE_SECURE_DELETE=1 -DSQLITE_ENABLE_STMTVTAB=1 -DSQLITE_ENABLE_STAT4=1 -DSQLITE_ENABLE_MATH_FUNCTIONS=1" ./configure --prefix=/usr --disable-static --fts4 --fts5 --rtree --icu-collations --with-icu-ldflags="-licui18n -licuuc -licudata"
 make
 make install
 pushd tea
-./configure --prefix=/usr --with-system-sqlite --override-sqlite-version=3.53.4
+./configure --prefix=/usr --with-system-sqlite --override-sqlite-version=3.54.1
 popd
 make -C tea
 make -C tea install
@@ -3185,7 +3212,7 @@ The code and documentation of SQLite is dedicated to the public domain.
 See <https://www.sqlite.org/copyright.html> for more information.
 END
 popd
-rm -rf sqlite-autoconf-3530400
+rm -rf sqlite-autoconf-3540100
 # libusb.
 tar -xf ../sources/libusb-1.0.30.tar.bz2
 pushd libusb-1.0.30
@@ -3215,24 +3242,6 @@ make -j1 install
 install -t /usr/share/licenses/libieee1284 -Dm644 COPYING
 popd
 rm -rf libieee1284-882a59871bd4c4fca58d01ba9fe87f15738a0d15
-# libunistring.
-tar -xf ../sources/libunistring-1.4.2.tar.xz
-pushd libunistring-1.4.2
-./configure --prefix=/usr --disable-static
-make
-make install
-install -t /usr/share/licenses/libunistring -Dm644 COPYING COPYING.LIB
-popd
-rm -rf libunistring-1.4.2
-# libidn2.
-tar -xf ../sources/libidn2-2.3.8.tar.gz
-pushd libidn2-2.3.8
-./configure --prefix=/usr --disable-static
-make
-make install
-install -t /usr/share/licenses/libidn2 -Dm644 COPYING COPYINGv2 COPYING.LESSERv3 COPYING.unicode
-popd
-rm -rf libidn2-2.3.8
 # whois.
 tar -xf ../sources/whois-5.6.6.tar.gz
 pushd whois-5.6.6
@@ -3254,14 +3263,14 @@ install -t /usr/share/licenses/libpsl -Dm644 COPYING
 popd
 rm -rf libpsl-0.23.2
 # usbutils.
-tar -xf ../sources/usbutils-019.tar.xz
-pushd usbutils-019
+tar -xf ../sources/usbutils-020.tar.xz
+pushd usbutils-020
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/usbutils -Dm644 LICENSES/*
 popd
-rm -rf usbutils-019
+rm -rf usbutils-020
 # pciutils.
 tar -xf ../sources/pciutils-3.15.0.tar.xz
 pushd pciutils-3.15.0
@@ -3282,13 +3291,13 @@ install -t /usr/share/licenses/pkcs11-helper -Dm644 COPYING COPYING.BSD COPYING.
 popd
 rm -rf pkcs11-helper-1.31.0
 # python-certifi.
-tar -xf ../sources/python-certifi-2026.06.17.tar.gz
-pushd python-certifi-2026.06.17
+tar -xf ../sources/python-certifi-2026.10.19.tar.gz
+pushd python-certifi-2026.10.19
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/python-certifi -Dm644 LICENSE
 popd
-rm -rf python-certifi-2026.06.17
+rm -rf python-certifi-2026.10.19
 # libssh2.
 tar -xf ../sources/libssh2-1.11.1.tar.xz
 pushd libssh2-1.11.1
@@ -3344,14 +3353,14 @@ install -t /usr/share/licenses/gnutls -Dm644 COPYING{,.LESSERv2}
 popd
 rm -rf gnutls-3.8.13
 # libngtcp2.
-tar -xf ../sources/ngtcp2-1.22.1.tar.xz
-pushd ngtcp2-1.22.1
+tar -xf ../sources/ngtcp2-1.26.0.tar.xz
+pushd ngtcp2-1.26.0
 ./configure --prefix=/usr --disable-static --enable-lib-only --with-gnutls --with-libbrotlidec --with-libbrotlienc
 make
 make install
 install -t /usr/share/licenses/libngtcp2 -Dm644 COPYING
 popd
-rm -rf ngtcp2-1.22.1
+rm -rf ngtcp2-1.26.0
 # libevent.
 tar -xf ../sources/libevent-2.1.13-stable.tar.gz
 pushd libevent-2.1.13-stable
@@ -3362,8 +3371,8 @@ install -t /usr/share/licenses/libevent -Dm644 LICENSE
 popd
 rm -rf libevent-2.1.13-stable
 # libldap.
-tar -xf ../sources/openldap-2.7.1.tgz
-pushd openldap-2.7.1
+tar -xf ../sources/openldap-2.7.2.tgz
+pushd openldap-2.7.2
 sed -i 's/ man8//' doc/man/Makefile.in
 find doc/man/man5 -type f ! -name Makefile.in ! -name ldap.conf.5 -delete
 sed -i 's/$(uname -n)/massos/' build/mkversion
@@ -3375,7 +3384,7 @@ make install
 chmod 755 /usr/lib/libl{ber,dap}.so.2.*
 install -t /usr/share/licenses/libldap -Dm644 COPYRIGHT LICENSE
 popd
-rm -rf openldap-2.7.1
+rm -rf openldap-2.7.2
 # npth.
 tar -xf ../sources/npth-1.8.tar.bz2
 pushd npth-1.8
@@ -3395,14 +3404,14 @@ install -t /usr/share/licenses/libksba -Dm644 COPYING COPYING.GPLv2 COPYING.GPLv
 popd
 rm -rf libksba-1.8.1
 # GNUPG.
-tar -xf ../sources/gnupg-2.5.22.tar.bz2
-pushd gnupg-2.5.22
+tar -xf ../sources/gnupg-2.5.24.tar.bz2
+pushd gnupg-2.5.24
 ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --enable-g13
 make
 make install
 install -t /usr/share/licenses/gnupg -Dm644 COPYING{,.CC0,.GPL2,.LGPL21,.LGPL3,.other}
 popd
-rm -rf gnupg-2.5.22
+rm -rf gnupg-2.5.24
 # krb5.
 tar -xf ../sources/krb5-krb5-1.22.2-final.tar.gz
 pushd krb5-krb5-1.22.2-final
@@ -3439,13 +3448,13 @@ install -t /usr/share/licenses/rtmpdump -Dm644 COPYING
 popd
 rm -rf rtmpdump-6f6bb1353fc84f4cc37138baa99f586750028a01
 # curl (rebuild to support more features).
-tar -xf ../sources/curl-8.22.0.tar.xz
-pushd curl-8.22.0
+tar -xf ../sources/curl-8.23.0.tar.xz
+pushd curl-8.23.0
 ./configure --prefix=/usr --disable-static --disable-threaded-resolver --enable-ares --enable-httpsrr --with-openssl --with-libssh2 --with-gssapi --with-nghttp3 --with-ngtcp2 --with-ca-path=/etc/ssl/certs
 make
 make install
 popd
-rm -rf curl-8.22.0
+rm -rf curl-8.23.0
 # libnl.
 tar -xf ../sources/libnl-3.11.0.tar.gz
 pushd libnl-3.11.0
@@ -3579,6 +3588,15 @@ sed 's|MODE="0664", GROUP="plugdev"|TAG+="uaccess"|g' packages/99-libftdi.rules 
 install -t /usr/share/licenses/libftdi -Dm644 COPYING{.{GPL,LIB},-CMAKE-SCRIPTS} LICENSE
 popd
 rm -rf libftdi1-1.5
+# libjaylink.
+tar -xf ../sources/libjaylink-0.5.0.tar.bz2
+pushd libjaylink-0.5.0
+meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
+ninja -C build
+ninja -C build install
+install -t /usr/share/licenses/libjaylink -Dm644 COPYING
+popd
+rm -rf libjaylink-0.5.0
 # libtirpc.
 tar -xf ../sources/libtirpc-1.3.8.tar.bz2
 pushd libtirpc-1.3.8
@@ -3616,15 +3634,15 @@ install -t /usr/share/licenses/aria2 -Dm644 COPYING
 popd
 rm -rf aria2-1.37.0-42-g9e727358
 # Ruby.
-tar -xf ../sources/ruby-4.0.7.tar.xz
-pushd ruby-4.0.7
+tar -xf ../sources/ruby-4.0.9.tar.xz
+pushd ruby-4.0.9
 ./configure --prefix=/usr --enable-shared --without-baseruby --without-valgrind ac_cv_func_qsort_r=no
 make
 make capi
 make install
 install -t /usr/share/licenses/ruby -Dm644 COPYING
 popd
-rm -rf ruby-4.0.7
+rm -rf ruby-4.0.9
 # asciidoctor.
 tar -xf ../sources/asciidoctor-2.0.26.tar.gz
 pushd asciidoctor-2.0.26
@@ -3678,18 +3696,18 @@ install -t /usr/share/licenses/apparmor -Dm644 LICENSE libraries/libapparmor/COP
 popd
 rm -rf apparmor-v5.0.2
 # Linux-PAM (rebuild with newer version, and to support Audit).
-tar -xf ../sources/Linux-PAM-1.7.2.tar.xz
-pushd Linux-PAM-1.7.2
+tar -xf ../sources/Linux-PAM-1.7.3.tar.xz
+pushd Linux-PAM-1.7.3
 sed -e "s/'elinks'/'lynx'/" -e "s/'-no-numbering', '-no-references'/'-force-html', '-nonumbers', '-stdin'/" -i meson.build
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/linux-pam -Dm644 COPYING Copyright
 popd
-rm -rf Linux-PAM-1.7.2
+rm -rf Linux-PAM-1.7.3
 # Shadow (rebuild to support systemd and Audit).
-tar -xf ../sources/shadow-4.20.2.tar.xz
-pushd shadow-4.20.2
+tar -xf ../sources/shadow-4.20.3.tar.xz
+pushd shadow-4.20.3
 patch -Np1 -i ../../patches/shadow-4.20.2-MassOS.patch
 ./configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --disable-static --with-audit --with-bcrypt --with-group-name-max-length=32 --with-yescrypt --without-libbsd
 make
@@ -3698,7 +3716,7 @@ make -C man install-man
 install -t /etc/pam.d -Dm644 pam.d/*
 rm -f /etc/{limits,login.access}
 popd
-rm -rf shadow-4.20.2
+rm -rf shadow-4.20.3
 # Sudo.
 tar -xf ../sources/sudo-1.9.17p2.tar.gz
 pushd sudo-1.9.17p2
@@ -3800,9 +3818,8 @@ install -t /usr/share/licenses/nspr -Dm644 LICENSE
 popd
 rm -rf nspr-4.40
 # NSS.
-tar -xf ../sources/nss-3.129.tar.gz
-pushd nss-3.129/nss
-patch -Np1 -i ../../../patches/nss-3.129-buildfix.patch
+tar -xf ../sources/nss-3.132.tar.gz
+pushd nss-3.132/nss
 sed -i "s|'disable_werror%': 0|'disable_werror%': 1|" coreconf/config.gypi
 ./build.sh --enable-libpkix --disable-tests --opt --system-nspr --system-sqlite
 install -t /usr/lib -Dm755 ../dist/Release/lib/*.so
@@ -3811,22 +3828,22 @@ install -t /usr/bin -Dm755 ../dist/Release/bin/{*util,shlibsign,signtool,signver
 install -t /usr/share/man/man1 -Dm644 doc/nroff/{*util,signtool,signver,ssltap}.1
 install -dm755 /usr/include/nss
 cp -r ../dist/{public,private}/nss/* /usr/include/nss
-sed pkg/pkg-config/nss.pc.in -e 's|%prefix%|/usr|g' -e 's|%libdir%|${prefix}/lib|g' -e 's|%exec_prefix%|${prefix}|g' -e 's|%includedir%|${prefix}/include/nss|g' -e "s|%NSPR_VERSION%|$(pkg-config --modversion nspr)|g" -e "s|%NSS_VERSION%|3.129.0|g" > /usr/lib/pkgconfig/nss.pc
+sed pkg/pkg-config/nss.pc.in -e 's|%prefix%|/usr|g' -e 's|%libdir%|${prefix}/lib|g' -e 's|%exec_prefix%|${prefix}|g' -e 's|%includedir%|${prefix}/include/nss|g' -e "s|%NSPR_VERSION%|$(pkg-config --modversion nspr)|g" -e "s|%NSS_VERSION%|3.132.0|g" > /usr/lib/pkgconfig/nss.pc
 sed pkg/pkg-config/nss-config.in -e 's|@prefix@|/usr|g' -e "s|@MOD_MAJOR_VERSION@|$(pkg-config --modversion nss | cut -d. -f1)|g" -e "s|@MOD_MINOR_VERSION@|$(pkg-config --modversion nss | cut -d. -f2)|g" -e "s|@MOD_PATCH_VERSION@|$(pkg-config --modversion nss | cut -d. -f3)|g" > /usr/bin/nss-config
 chmod 755 /usr/bin/nss-config
 ln -sf ./pkcs11/p11-kit-trust.so /usr/lib/libnssckbi.so
 install -t /usr/share/licenses/nss -Dm644 COPYING
 popd
-rm -rf nss-3.129
+rm -rf nss-3.132
 # Git.
-tar -xf ../sources/git-2.55.0.tar.xz
-pushd git-2.55.0
+tar -xf ../sources/git-2.56.0.tar.xz
+pushd git-2.56.0
 ./configure --prefix=/usr --with-gitconfig=/etc/gitconfig --with-libpcre2
 make all man
 make perllibdir=/usr/lib/perl5/5.42/vendor_perl install install-man
 install -t /usr/share/licenses/git -Dm644 COPYING LGPL-2.1
 popd
-rm -rf git-2.55.0
+rm -rf git-2.56.0
 # Botan.
 tar -xf ../sources/Botan-3.13.0.tar.xz
 pushd Botan-3.13.0
@@ -3890,24 +3907,24 @@ install -t /usr/share/licenses/xmlsec -Dm644 Copyright
 popd
 rm -rf xmlsec-1.3.11
 # GLib (initial build for circular dependency).
-tar -xf ../sources/glib-2.90.0.tar.gz
-pushd glib-2.90.0
+tar -xf ../sources/glib-2.90.1.tar.gz
+pushd glib-2.90.1
 tar -xf ../../sources/gvdb-2b42fc7.tar.gz -C subprojects/gvdb --strip-components=1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dglib_debug=disabled -Dintrospection=disabled -Dman-pages=enabled -Dtests=false -Dsysprof=disabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/glib -Dm644 COPYING
 popd
-rm -rf glib-2.90.0
+rm -rf glib-2.90.1
 # GTK-Doc.
-tar -xf ../sources/gtk-doc-1.36.0.tar.gz
-pushd gtk-doc-1.36.0
+tar -xf ../sources/gtk-doc-1.37.0.tar.gz
+pushd gtk-doc-1.37.0
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/gtk-doc -Dm644 COPYING COPYING-DOCS
 popd
-rm -rf gtk-doc-1.36.0
+rm -rf gtk-doc-1.37.0
 # gnome-common.
 tar -xf ../sources/gnome-common-3.18.0.tar.xz
 pushd gnome-common-3.18.0
@@ -3955,15 +3972,15 @@ install -t /usr/share/licenses/gobject-introspection -Dm644 COPYING{,.{GPL,LGPL}
 popd
 rm -rf gobject-introspection-1.86.0
 # GLib (rebuild to support gobject-introspection).
-tar -xf ../sources/glib-2.90.0.tar.gz
-pushd glib-2.90.0
+tar -xf ../sources/glib-2.90.1.tar.gz
+pushd glib-2.90.1
 tar -xf ../../sources/gvdb-2b42fc7.tar.gz -C subprojects/gvdb --strip-components=1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dglib_debug=disabled -Dintrospection=enabled -Dman-pages=enabled -Dtests=false -Dsysprof=disabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/glib -Dm644 COPYING
 popd
-rm -rf glib-2.90.0
+rm -rf glib-2.90.1
 # shared-mime-info.
 tar -xf ../sources/shared-mime-info-2.5.1.tar.gz
 pushd shared-mime-info-2.5.1
@@ -3994,8 +4011,8 @@ install -t /usr/share/licenses/graphene -Dm644 LICENSE.txt
 popd
 rm -rf graphene-1.10.8
 # LLVM / Clang / LLD / libc++ / libc++abi / compiler-rt / OpenMP.
-tar -xf ../sources/llvm-project-23.1.2.src.tar.xz
-pushd llvm-project-23.1.2.src
+tar -xf ../sources/llvm-project-23.1.5.src.tar.xz
+pushd llvm-project-23.1.5.src
 sed -i 's/utility/tool/' llvm/utils/FileCheck/CMakeLists.txt
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_DOCDIR=share/doc -DCMAKE_SKIP_INSTALL_RPATH=ON -DPACKAGE_VENDOR="MassOS" -DLLVM_ENABLE_PROJECTS="clang;lld" -DLLVM_ENABLE_RUNTIMES="compiler-rt;libcxx;libcxxabi;openmp" -DLLVM_TARGETS_TO_BUILD="AArch64;AMDGPU;ARM;BPF;NVPTX;WebAssembly;X86" -DLLVM_HOST_TRIPLE="$MBS_ARCH-$MBS_ARCH_VENDOR-linux-gnu" -DLLVM_BINUTILS_INCDIR=/usr/include -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON -DLLVM_ENABLE_FFI=ON -DLLVM_ENABLE_RTTI=ON -DLLVM_ENABLE_ZLIB=ON -DLLVM_ENABLE_ZSTD=ON -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_TESTS=OFF -DLLVM_USE_PERF=ON -DCLANG_LINK_CLANG_DYLIB=ON -DENABLE_LINKER_BUILD_ID=ON -DCLANG_CONFIG_FILE_SYSTEM_DIR=/etc/clang -DCLANG_DEFAULT_PIE_ON_LINUX=ON -DLIBCXX_INSTALL_LIBRARY_DIR=/usr/lib -DLIBCXXABI_INSTALL_LIBRARY_DIR=/usr/lib -DLIBCXXABI_USE_LLVM_UNWINDER=OFF -DCOMPILER_RT_USE_LIBCXX=OFF -DOPENMP_INSTALL_LIBDIR=lib -DLIBOMP_INSTALL_ALIASES=OFF -DLLVM_BUILD_DOCS=ON -DLLVM_ENABLE_SPHINX=ON -DSPHINX_WARNINGS_AS_ERRORS=OFF -Wno-dev -G Ninja -B build -S llvm
 ninja -C build
@@ -4013,16 +4030,16 @@ install -t /usr/share/licenses/libc++abi -Dm644 LICENSE.TXT
 install -t /usr/share/licenses/compiler-rt -Dm644 LICENSE.TXT
 install -t /usr/share/licenses/openmp -Dm644 LICENSE.TXT
 popd
-rm -rf llvm-project-23.1.2.src
+rm -rf llvm-project-23.1.5.src
 # bpftool.
-tar -xf ../sources/bpftool-7.6.0.tar.gz
-tar -xf ../sources/libbpf-1.6.2.tar.gz -C bpftool-7.6.0/libbpf --strip-components=1
-pushd bpftool-7.6.0/src
+tar -xf ../sources/bpftool-7.8.1.tar.gz
+tar -xf ../sources/libbpf-1.8.0.tar.gz -C bpftool-7.8.1/libbpf --strip-components=1
+pushd bpftool-7.8.1/src
 make all doc
 make install doc-install prefix=/usr mandir=/usr/share/man
 install -t /usr/share/licenses/bpftool -Dm644 ../LICENSE{,.BSD-2-Clause,.GPL-2.0}
 popd
-rm -rf bpftool-7.6.0
+rm -rf bpftool-7.8.1
 # volume-key.
 tar -xf ../sources/volume_key-0.3.12.tar.gz
 pushd volume_key-volume_key-0.3.12
@@ -4069,25 +4086,25 @@ install -t /usr/share/licenses/efibootmgr -Dm644 COPYING
 popd
 rm -rf efibootmgr-18
 # libpng.
-tar -xf ../sources/libpng-1.6.58.tar.xz
-pushd libpng-1.6.58
-patch -Np1 -i ../../patches/libpng-1.6.58-apng.patch
+tar -xf ../sources/libpng-1.6.59.tar.xz
+pushd libpng-1.6.59
+patch -Np1 -i ../../patches/libpng-1.6.59-apng.patch
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libpng -Dm644 LICENSE
 popd
-rm -rf libpng-1.6.58
+rm -rf libpng-1.6.59
 # FreeType (circular dependency; will be rebuilt later to support HarfBuzz).
-tar -xf ../sources/freetype-2.14.3.tar.xz
-pushd freetype-2.14.3
+tar -xf ../sources/freetype-2.15.0.tar.xz
+pushd freetype-2.15.0
 patch -Np1 -i ../../patches/freetype-2.14.0-features.patch
 ./configure --prefix=/usr --enable-freetype-config --disable-static --without-harfbuzz
 make
 make install
 install -t /usr/share/licenses/freetype -Dm644 LICENSE.TXT docs/GPLv2.TXT
 popd
-rm -rf freetype-2.14.3
+rm -rf freetype-2.15.0
 # Graphite2 (circular dependency; will be rebuilt later to support HarfBuzz).
 tar -xf ../sources/graphite2-1.3.14-121-g142e1bda.tar.gz
 pushd graphite-142e1bda3439d2bd376bcac9c2b247c9532bacde
@@ -4098,23 +4115,23 @@ install -t /usr/share/licenses/graphite2 -Dm644 COPYING LICENSE
 popd
 rm -rf graphite-142e1bda3439d2bd376bcac9c2b247c9532bacde
 # HarfBuzz.
-tar -xf ../sources/harfbuzz-14.4.0.tar.xz
-pushd harfbuzz-14.4.0
+tar -xf ../sources/harfbuzz-15.0.0.tar.xz
+pushd harfbuzz-15.0.0
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dgraphite2=enabled -Dtests=disabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/harfbuzz -Dm644 COPYING
 popd
-rm -rf harfbuzz-14.4.0
+rm -rf harfbuzz-15.0.0
 # FreeType (rebuild to support HarfBuzz).
-tar -xf ../sources/freetype-2.14.3.tar.xz
-pushd freetype-2.14.3
+tar -xf ../sources/freetype-2.15.0.tar.xz
+pushd freetype-2.15.0
 patch -Np1 -i ../../patches/freetype-2.14.0-features.patch
 ./configure --prefix=/usr --enable-freetype-config --disable-static --with-harfbuzz
 make
 make install
 popd
-rm -rf freetype-2.14.3
+rm -rf freetype-2.15.0
 # Graphite2 (circular dependency; will be rebuilt later to support HarfBuzz).
 tar -xf ../sources/graphite2-1.3.14-121-g142e1bda.tar.gz
 pushd graphite-142e1bda3439d2bd376bcac9c2b247c9532bacde
@@ -4152,16 +4169,17 @@ install -t /usr/share/licenses/mokutil -Dm644 COPYING
 popd
 rm -rf mokutil-0.7.2
 # Unifont.
-tar -xf ../sources/unifont-17.0.03.tar.gz
+tar -xf ../sources/unifont-18.0.01.tar.gz
 install -dm755 /usr/share/fonts/unifont
-gzip -cd unifont-17.0.03/font/precompiled/unifont-17.0.03.pcf.gz > /usr/share/fonts/unifont/unifont.pcf
-install -t /usr/share/licenses/unifont -Dm644 unifont-17.0.03/COPYING
-rm -rf unifont-17.0.03
+gzip -cd unifont-18.0.01/font/precompiled/unifont-18.0.01.pcf.gz > /usr/share/fonts/unifont/unifont.pcf
+install -t /usr/share/licenses/unifont -Dm644 unifont-18.0.01/COPYING
+rm -rf unifont-18.0.01
 # GRUB.
 tar -xf ../sources/grub-2.16.tar.xz
 pushd grub-2.16
 patch -Np1 -i ../../patches/grub-2.14-installsignedimages.patch
 patch -Np1 -i ../../patches/grub-2.16-grubcfgfixes.patch
+patch -Np1 -i ../../patches/grub-2.16-upstreamfix.patch
 autoreconf -fi
 ## Note that the Legacy BIOS target is only supported and thus built on x86_64.
 mkdir -p build-pc; pushd build-pc
@@ -4178,7 +4196,7 @@ sed -i 's|${GRUB_DISTRIBUTOR} GNU/Linux|${GRUB_DISTRIBUTOR}|' /etc/grub.d/10_lin
 sed -i "s|'uefi-firmware' {|'uefi-firmware' --class efi {|" /etc/grub.d/30_uefi-firmware
 cat > /usr/share/grub/sbat.csv << "END"
 sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md
-grub,5,Free Software Foundation,grub,2.16,https://gnu.org/software/grub/
+grub,6,Free Software Foundation,grub,2.16,https://gnu.org/software/grub/
 grub.massos,1,MassOS,grub,2.16,https://massos.org
 END
 ## Generate GRUB EFI images that can be signed for UEFI secure boot.
@@ -4341,14 +4359,14 @@ install -t /usr/share/licenses/libqmi -Dm644 COPYING COPYING.LIB
 popd
 rm -rf libqmi-1.38.0
 # libevdev.
-tar -xf ../sources/libevdev-1.13.7.tar.xz
-pushd libevdev-1.13.7
+tar -xf ../sources/libevdev-1.14.0.tar.xz
+pushd libevdev-1.14.0
 meson setup build --prefix=/usr --sbindir=bin --sysconfdir=/etc --localstatedir=/var -Ddocumentation=disabled -Dtests=disabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/libevdev -Dm644 COPYING
 popd
-rm -rf libevdev-1.13.7
+rm -rf libevdev-1.14.0
 # evtest.
 tar -xf ../sources/evtest-evtest-1.35.tar.gz
 pushd evtest-evtest-1.35
@@ -4407,8 +4425,8 @@ END
 popd
 rm -rf wlr-protocols-ffb89ac-ffb89ac790096f6e6272822c8d5df7d0cc6fcdfa
 # aspell.
-tar -xf ../sources/aspell-0.60.8.2.tar.gz
-pushd aspell-0.60.8.2
+tar -xf ../sources/aspell-0.60.8.3.tar.gz
+pushd aspell-0.60.8.3
 ./configure --prefix=/usr
 make
 make install
@@ -4417,19 +4435,19 @@ install -m755 scripts/ispell /usr/bin/
 install -m755 scripts/spell /usr/bin/
 install -t /usr/share/licenses/aspell -Dm644 COPYING
 popd
-rm -rf aspell-0.60.8.2
+rm -rf aspell-0.60.8.3
 # aspell-en.
-tar -xf ../sources/aspell6-en-2020.12.07-0.tar.bz2
-pushd aspell6-en-2020.12.07-0
+tar -xf ../sources/aspell6-en-2026.02.25-0.tar.bz2
+pushd aspell6-en-2026.02.25-0
 ./configure
 make
 make install
 popd
-rm -rf aspell6-en-2020.12.07-0
+rm -rf aspell6-en-2026.02.25-0
 # hunspell / hunspell-en.
-tar -xf ../sources/hunspell-1.7.3.tar.gz
-pushd hunspell-1.7.3
-for f in AU CA GB US; do unzip -q ../../sources/hunspell-en_$f-large-2020.12.07.zip; mv en_$f{-large,}.aff; mv en_$f{-large,}.dic; sed -i 's/SET UTF8/SET UTF-8/g' en_$f.aff; done
+tar -xf ../sources/hunspell-1.7.6.tar.gz
+pushd hunspell-1.7.6
+for f in AU CA GB US; do unzip -q ../../sources/hunspell-en_$f-large-2026.02.25.zip; mv en_$f{-large,}.aff; mv en_$f{-large,}.dic; sed -i 's/SET UTF8/SET UTF-8/g' en_$f.aff; done
 ./configure --prefix=/usr --disable-static --with-readline --with-ui
 make
 make install
@@ -4438,7 +4456,7 @@ for l in AG BS BW BZ DK GH HK IE IN JM NA NG NZ SG TT ZA ZW; do ln -sf en_GB.aff
 install -t /usr/share/licenses/hunspell -Dm644 COPYING{,.LESSER,.MPL}
 install -t /usr/share/licenses/hunspell-en -Dm644 COPYING{,.LESSER,.MPL}
 popd
-rm -rf hunspell-1.7.3
+rm -rf hunspell-1.7.6
 # Enchant.
 tar -xf ../sources/enchant-2.8.21.tar.gz
 pushd enchant-2.8.21
@@ -4459,14 +4477,14 @@ install -t /usr/share/licenses/fontconfig -Dm644 COPYING
 popd
 rm -rf fontconfig-2.18.3
 # Fribidi.
-tar -xf ../sources/fribidi-1.0.16.tar.xz
-pushd fribidi-1.0.16
+tar -xf ../sources/fribidi-1.0.17.tar.xz
+pushd fribidi-1.0.17
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/fribidi -Dm644 COPYING
 popd
-rm -rf fribidi-1.0.16
+rm -rf fribidi-1.0.17
 # giflib.
 tar -xf ../sources/giflib-6.1.3.tar.gz
 pushd giflib-6.1.3
@@ -4503,15 +4521,14 @@ install -t /usr/share/licenses/nasm -Dm644 LICENSE
 popd
 rm -rf nasm-3.02
 # libjpeg-turbo.
-tar -xf ../sources/libjpeg-turbo-3.2.0.tar.gz
-pushd libjpeg-turbo-3.2.0
-patch -Np1 -i ../../patches/libjpeg-turbo-3.2.0-upstreamfix.patch
+tar -xf ../sources/libjpeg-turbo-3.2.1.tar.gz
+pushd libjpeg-turbo-3.2.1
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_DEFAULT_LIBDIR=lib -DCMAKE_SKIP_INSTALL_RPATH=TRUE -DENABLE_STATIC=FALSE -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/libjpeg-turbo -Dm644 LICENSE.md README.ijg
 popd
-rm -rf libjpeg-turbo-3.2.0
+rm -rf libjpeg-turbo-3.2.1
 # libgphoto2
 tar -xf ../sources/libgphoto2-2.5.31.tar.xz
 pushd libgphoto2-2.5.31
@@ -4540,8 +4557,8 @@ install -t /usr/share/licenses/pdfio -Dm644 LICENSE
 popd
 rm -rf pdfio-1.6.4
 # Qpdf.
-tar -xf ../sources/qpdf-12.4.1.tar.gz
-pushd qpdf-12.4.1
+tar -xf ../sources/qpdf-12.4.2.tar.gz
+pushd qpdf-12.4.2
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_STATIC_LIBS=OFF -DINSTALL_EXAMPLES=OFF -DREQUIRE_CRYPTO_GNUTLS=OFF -DREQUIRE_CRYPTO_OPENSSL=ON -DUSE_IMPLICIT_CRYPTO=OFF -DDEFAULT_CRYPTO=openssl -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
@@ -4549,7 +4566,7 @@ install -t /usr/share/bash-completion/completions -Dm644 completions/bash/qpdf
 install -t /usr/share/zsh/site-functions -Dm644 completions/zsh/_qpdf
 install -t /usr/share/licenses/qpdf -Dm644 Artistic-2.0 LICENSE.txt NOTICE.md
 popd
-rm -rf qpdf-12.4.1
+rm -rf qpdf-12.4.2
 # qrencode.
 tar -xf ../sources/qrencode-4.1.1.tar.gz
 pushd libqrencode-4.1.1
@@ -4608,8 +4625,8 @@ install -t /usr/share/licenses/lsb-tools -Dm644 LICENSE
 popd
 rm -rf LSB-Tools-0.12
 # 7zip (now provides p7zip).
-tar -xf ../sources/7zip-26.03.tar.gz
-pushd 7zip-26.03
+tar -xf ../sources/7zip-26.05.tar.gz
+pushd 7zip-26.05
 sed -i 's/-Werror//' CPP/7zip/7zip_gcc.mak
 make -C CPP/7zip/Bundles/Alone -f ../../cmpl_gcc.mak
 make -C CPP/7zip/Bundles/Alone7z -f ../../cmpl_gcc.mak
@@ -4628,7 +4645,7 @@ chmod 755 /usr/bin/$e; done
 install -t /usr/share/licenses/7zip -Dm644 DOC/License.txt
 ln -sf 7zip /usr/share/licenses/p7zip
 popd
-rm -rf 7zip-26.03
+rm -rf 7zip-26.05
 # slang.
 tar -xf ../sources/slang-2.3.3.tar.bz2
 pushd slang-2.3.3
@@ -4641,8 +4658,8 @@ install -t /usr/share/licenses/slang -Dm644 COPYING
 popd
 rm -rf slang-2.3.3
 # BIND-Utils.
-tar -xf ../sources/bind-9.20.29.tar.xz
-pushd bind-9.20.29
+tar -xf ../sources/bind-9.20.30.tar.xz
+pushd bind-9.20.30
 ./configure --prefix=/usr --with-json-c --with-libidn2 --with-libxml2 --with-lmdb --with-openssl
 make -C lib/isc
 make -C lib/dns
@@ -4664,7 +4681,7 @@ make -C bin/rndc install
 install -t /usr/share/man/man1 -Dm644 doc/man/{dig,host,nslookup,nsupdate}.1
 install -t /usr/share/licenses/bind-utils -Dm644 COPYRIGHT LICENSE
 popd
-rm -rf bind-9.20.29
+rm -rf bind-9.20.30
 # dhcpcd.
 tar -xf ../sources/dhcpcd-10.2.3.tar.xz
 pushd dhcpcd-10.2.3
@@ -4776,14 +4793,14 @@ install -t /usr/share/licenses/util-macros -Dm644 COPYING
 popd
 rm -rf util-macros-1.20.2
 # xorgproto.
-tar -xf ../sources/xorgproto-2025.1.tar.xz
-pushd xorgproto-2025.1
+tar -xf ../sources/xorgproto-2026.1.tar.xz
+pushd xorgproto-2026.1
 meson setup build --prefix=/usr -Dlegacy=true
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/xorgproto -Dm644 COPYING*
 popd
-rm -rf xorgproto-2025.1
+rm -rf xorgproto-2026.1
 # libXau.
 tar -xf ../sources/libXau-1.0.12.tar.xz
 pushd libXau-1.0.12
@@ -4838,14 +4855,14 @@ install -t /usr/share/licenses/font-util -Dm644 COPYING
 popd
 rm -rf font-util-1.4.2
 # libX11.
-tar -xf ../sources/libX11-1.8.13.tar.xz
-pushd libX11-1.8.13
+tar -xf ../sources/libX11-1.8.14.tar.xz
+pushd libX11-1.8.14
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libx11 -Dm644 COPYING
 popd
-rm -rf libX11-1.8.13
+rm -rf libX11-1.8.14
 # libXext.
 tar -xf ../sources/libXext-1.3.7.tar.xz
 pushd libXext-1.3.7
@@ -4910,14 +4927,14 @@ install -t /usr/share/licenses/libxmu -Dm644 COPYING
 popd
 rm -rf libXmu-1.3.1
 # libXpm.
-tar -xf ../sources/libXpm-3.5.19.tar.xz
-pushd libXpm-3.5.19
+tar -xf ../sources/libXpm-3.5.20.tar.xz
+pushd libXpm-3.5.20
 ./configure --prefix=/usr --sysconfdir=/etc --disable-static --disable-open-zfile
 make
 make install
 install -t /usr/share/licenses/libxpm -Dm644 COPYING
 popd
-rm -rf libXpm-3.5.19
+rm -rf libXpm-3.5.20
 # libXaw.
 tar -xf ../sources/libXaw-1.0.16.tar.xz
 pushd libXaw-1.0.16
@@ -4946,14 +4963,14 @@ install -t /usr/share/licenses/libxcomposite -Dm644 COPYING
 popd
 rm -rf libXcomposite-0.4.7
 # libXrender.
-tar -xf ../sources/libXrender-0.9.12.tar.xz
-pushd libXrender-0.9.12
+tar -xf ../sources/libXrender-0.9.13.tar.xz
+pushd libXrender-0.9.13
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libxrender -Dm644 COPYING
 popd
-rm -rf libXrender-0.9.12
+rm -rf libXrender-0.9.13
 # libXcursor.
 tar -xf ../sources/libXcursor-1.2.3.tar.xz
 pushd libXcursor-1.2.3
@@ -4973,14 +4990,14 @@ install -t /usr/share/licenses/libxdamage -Dm644 COPYING
 popd
 rm -rf libXdamage-1.1.7
 # libXi.
-tar -xf ../sources/libXi-1.8.3.tar.xz
-pushd libXi-1.8.3
+tar -xf ../sources/libXi-1.8.4.tar.xz
+pushd libXi-1.8.4
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libxi -Dm644 COPYING
 popd
-rm -rf libXi-1.8.3
+rm -rf libXi-1.8.4
 # libXinerama.
 tar -xf ../sources/libXinerama-1.1.6.tar.xz
 pushd libXinerama-1.1.6
@@ -5018,14 +5035,14 @@ install -t /usr/share/licenses/libxres -Dm644 COPYING
 popd
 rm -rf libXres-1.2.3
 # libXtst.
-tar -xf ../sources/libXtst-1.2.5.tar.xz
-pushd libXtst-1.2.5
+tar -xf ../sources/libXtst-1.2.6.tar.xz
+pushd libXtst-1.2.6
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/libxtst -Dm644 COPYING
 popd
-rm -rf libXtst-1.2.5
+rm -rf libXtst-1.2.6
 # libXv.
 tar -xf ../sources/libXv-1.0.13.tar.xz
 pushd libXv-1.0.13
@@ -5217,35 +5234,35 @@ install -t /usr/share/licenses/directx-headers -Dm644 LICENSE
 popd
 rm -rf DirectX-Headers-1.619.5
 # SPIRV-Headers.
-tar -xf ../sources/SPIRV-Headers-vulkan-sdk-1.4.357.0.tar.gz
-pushd SPIRV-Headers-vulkan-sdk-1.4.357.0
+tar -xf ../sources/SPIRV-Headers-vulkan-sdk-1.4.363.0.tar.gz
+pushd SPIRV-Headers-vulkan-sdk-1.4.363.0
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/spirv-headers -Dm644 LICENSE
 popd
-rm -rf SPIRV-Headers-vulkan-sdk-1.4.357.0
+rm -rf SPIRV-Headers-vulkan-sdk-1.4.363.0
 # SPIRV-Tools.
-tar -xf ../sources/SPIRV-Tools-vulkan-sdk-1.4.357.0.tar.gz
-pushd SPIRV-Tools-vulkan-sdk-1.4.357.0
+tar -xf ../sources/SPIRV-Tools-vulkan-sdk-1.4.363.0.tar.gz
+pushd SPIRV-Tools-vulkan-sdk-1.4.363.0
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=ON -DSPIRV_TOOLS_BUILD_STATIC=OFF -DSPIRV_WERROR=OFF -DSPIRV-Headers_SOURCE_DIR=/usr -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/spirv-tools -Dm644 LICENSE
 popd
-rm -rf SPIRV-Tools-vulkan-sdk-1.4.357.0
+rm -rf SPIRV-Tools-vulkan-sdk-1.4.363.0
 # SPIRV-LLVM-Translator.
-tar -xf ../sources/SPIRV-LLVM-Translator-23.1.1.tar.gz
-pushd SPIRV-LLVM-Translator-23.1.1
+tar -xf ../sources/SPIRV-LLVM-Translator-23.1.2.tar.gz
+pushd SPIRV-LLVM-Translator-23.1.2
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_SKIP_INSTALL_RPATH=ON -DBUILD_SHARED_LIBS=ON -DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=/usr -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/spirv-llvm-translator -Dm644 LICENSE.TXT
 popd
-rm -rf SPIRV-LLVM-Translator-23.1.1
+rm -rf SPIRV-LLVM-Translator-23.1.2
 # libclc.
-tar -xf ../sources/llvm-project-23.1.2.src.tar.xz
-pushd llvm-project-23.1.2.src/libclc
+tar -xf ../sources/llvm-project-23.1.5.src.tar.xz
+pushd llvm-project-23.1.5.src/libclc
 CC=clang CXX=clang++ cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DLLVM_DEFAULT_TARGET_TRIPLE=spirv32-unknown-unknown -Wno-dev -G Ninja -B build1
 CC=clang CXX=clang++ cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DLLVM_DEFAULT_TARGET_TRIPLE=spirv64-unknown-unknown -Wno-dev -G Ninja -B build2
 CC=clang CXX=clang++ cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DLLVM_DEFAULT_TARGET_TRIPLE=spirv64-unknown-vulkan -Wno-dev -G Ninja -B build3
@@ -5271,7 +5288,7 @@ Libs: -L${libexecdir}
 END
 install -t /usr/share/licenses/libclc -Dm644 LICENSE.TXT
 popd
-rm -rf llvm-project-23.1.2.src
+rm -rf llvm-project-23.1.5.src
 # glslang.
 tar -xf ../sources/glslang-16.6.0.tar.gz
 pushd glslang-16.6.0
@@ -5295,23 +5312,23 @@ install -t /usr/share/licenses/shaderc -Dm644 LICENSE
 popd
 rm -rf shaderc-2026.4
 # Vulkan-Headers.
-tar -xf ../sources/Vulkan-Headers-vulkan-sdk-1.4.357.0.tar.gz
-pushd Vulkan-Headers-vulkan-sdk-1.4.357.0
+tar -xf ../sources/Vulkan-Headers-vulkan-sdk-1.4.363.0.tar.gz
+pushd Vulkan-Headers-vulkan-sdk-1.4.363.0
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/vulkan-headers -Dm644 LICENSE.md
 popd
-rm -rf Vulkan-Headers-vulkan-sdk-1.4.357.0
+rm -rf Vulkan-Headers-vulkan-sdk-1.4.363.0
 # Vulkan-Loader.
-tar -xf ../sources/Vulkan-Loader-vulkan-sdk-1.4.357.0.tar.gz
-pushd Vulkan-Loader-vulkan-sdk-1.4.357.0
+tar -xf ../sources/Vulkan-Loader-vulkan-sdk-1.4.363.0.tar.gz
+pushd Vulkan-Loader-vulkan-sdk-1.4.363.0
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DVULKAN_HEADERS_INSTALL_DIR=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_DATADIR=/share -DCMAKE_SKIP_RPATH=TRUE -DBUILD_TESTS=OFF -DBUILD_WSI_XCB_SUPPORT=ON -DBUILD_WSI_XLIB_SUPPORT=ON -DBUILD_WSI_WAYLAND_SUPPORT=ON -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/vulkan-loader -Dm644 LICENSE.txt
 popd
-rm -rf Vulkan-Loader-vulkan-sdk-1.4.357.0
+rm -rf Vulkan-Loader-vulkan-sdk-1.4.363.0
 # ORC.
 tar -xf ../sources/orc-0.4.41.tar.bz2
 pushd orc-0.4.41
@@ -5323,8 +5340,8 @@ install -t /usr/share/licenses/orc -Dm644 COPYING
 popd
 rm -rf orc-0.4.41
 # Vulkan-Tools.
-tar -xf ../sources/Vulkan-Tools-vulkan-sdk-1.4.357.0.tar.gz
-pushd Vulkan-Tools-vulkan-sdk-1.4.357.0
+tar -xf ../sources/Vulkan-Tools-vulkan-sdk-1.4.363.0.tar.gz
+pushd Vulkan-Tools-vulkan-sdk-1.4.363.0
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_CUBE=ON -DBUILD_ICD=OFF -DBUILD_VULKANINFO=ON -DBUILD_WSI_XCB_SUPPORT=ON -DBUILD_WSI_XLIB_SUPPORT=ON -DBUILD_WSI_WAYLAND_SUPPORT=ON -Wno-dev -G Ninja -B build
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_CUBE=ON -DBUILD_ICD=OFF -DBUILD_VULKANINFO=OFF -DBUILD_WSI_XCB_SUPPORT=OFF -DBUILD_WSI_XLIB_SUPPORT=OFF -DBUILD_WSI_WAYLAND_SUPPORT=ON -Wno-dev -G Ninja -B build-wayland
 ninja -C build
@@ -5333,7 +5350,7 @@ ninja -C build install
 install -Dm755 build-wayland/cube/vkcube /usr/bin/vkcube-wayland
 install -t /usr/share/licenses/vulkan-tools -Dm644 LICENSE.txt
 popd
-rm -rf Vulkan-Tools-vulkan-sdk-1.4.357.0
+rm -rf Vulkan-Tools-vulkan-sdk-1.4.363.0
 # libva (circular dependency; will be rebuilt later to support Mesa).
 tar -xf ../sources/libva-2.24.1.tar.bz2
 pushd libva-2.24.1
@@ -5363,8 +5380,8 @@ install -t /usr/share/licenses/libglvnd -Dm644 COPYING
 popd
 rm -rf libglvnd-v1.7.0
 # Mesa.
-tar -xf ../sources/mesa-mesa-26.2.4.tar.bz2
-pushd mesa-mesa-26.2.4
+tar -xf ../sources/mesa-mesa-26.2.6.tar.bz2
+pushd mesa-mesa-26.2.6
 ## TODO: Remove this patch once xf86-video-vmware is no longer needed.
 patch -Np1 -i ../../patches/mesa-26.0.1-restore-gallium-xa.patch
 ## Try to only build drivers which are applicable to the target architecture.
@@ -5375,7 +5392,7 @@ ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/mesa -Dm644 docs/license.rst licenses/{Apache-2.0,BSL-1.0,exceptions/Linux-Syscall-Note,GPL-1.0-or-later,GPL-2.0-only,MIT,SGI-B-2.0}
 popd
-rm -rf mesa-mesa-26.2.4
+rm -rf mesa-mesa-26.2.6
 # libva (rebuild to support Mesa).
 tar -xf ../sources/libva-2.24.1.tar.bz2
 pushd libva-2.24.1
@@ -5720,9 +5737,9 @@ install -t /usr/share/licenses/xwud -Dm644 COPYING
 popd
 rm -rf xwud-1.0.8
 # noto-fonts / noto-fonts-cjk / noto-fonts-emoji.
-tar --no-same-owner --same-permissions -xf ../sources/noto-fonts-2026.10.01.tar.xz -C / --strip-components=1
+tar --no-same-owner --same-permissions -xf ../sources/noto-fonts-2026.11.01.tar.xz -C / --strip-components=1
 tar --no-same-owner --same-permissions -xf ../sources/noto-fonts-cjk-20240730.tar.xz -C / --strip-components=1
-tar --no-same-owner --same-permissions -xf ../sources/noto-fonts-emoji-2.051.tar.xz -C / --strip-components=1
+tar --no-same-owner --same-permissions -xf ../sources/noto-fonts-emoji-2026-09-24.tar.xz -C / --strip-components=1
 sed -i 's|<string>sans-serif</string>|<string>Noto Sans</string>|' /etc/fonts/fonts.conf
 sed -i 's|<string>monospace</string>|<string>Noto Sans Mono</string>|' /etc/fonts/fonts.conf
 fc-cache
@@ -5782,8 +5799,8 @@ install -t /usr/share/licenses/egl-wayland -Dm644 COPYING
 popd
 rm -rf egl-wayland-1.1.18
 # systemd (rebuild to support more features).
-tar -xf ../sources/systemd-262.tar.gz
-pushd systemd-262
+tar -xf ../sources/systemd-262.2.tar.gz
+pushd systemd-262.2
 meson setup build --prefix=/usr --sbindir=bin --sysconfdir=/etc --localstatedir=/var --buildtype=minsize -Dmode=release -Dversion-tag="$(cat meson.version)-massos" -Dshared-lib-tag="$(cat meson.version)-massos" -Dsbat-distro-version="$(cat meson.version)-massos" -Dsbat-distro-url=https://massos.org -Dbpf-framework=enabled -Ddefault-compression=zstd -Ddefault-dnssec=no -Ddev-kvm-mode=0660 -Ddns-over-tls=openssl -Dfallback-hostname=massos -Dfirstboot=false -Dhomed=disabled -Dinitrd=true -Dinstall-tests=false -Dkernel-install=false -Dman=enabled -Dpamconfdir=/etc/pam.d -Drpmmacrosdir=no -Dsysupdate=disabled -Dsysusers=true -Dtests=false -Dtpm=true -Dtty-gid=5 -Dukify=disabled -Duserdb=true -Dvmlinux-h=disabled
 ninja -C build
 ninja -C build install
@@ -5801,7 +5818,7 @@ auth     required pam_deny.so
 password required pam_deny.so
 END
 popd
-rm -rf systemd-262
+rm -rf systemd-262.2
 # D-Bus (rebuild for X and libaudit support).
 tar -xf ../sources/dbus-1.16.2.tar.xz
 pushd dbus-1.16.2
@@ -5812,14 +5829,14 @@ systemd-sysusers
 popd
 rm -rf dbus-1.16.2
 # D-Bus GLib.
-tar -xf ../sources/dbus-glib-0.114.tar.gz
-pushd dbus-glib-0.114
+tar -xf ../sources/dbus-glib-0.116.tar.gz
+pushd dbus-glib-0.116
 ./configure --prefix=/usr --sysconfdir=/etc --disable-static
 make
 make install
 install -t /usr/share/licenses/dbus-glib -Dm644 COPYING
 popd
-rm -rf dbus-glib-0.114
+rm -rf dbus-glib-0.116
 # alsa-lib.
 tar -xf ../sources/alsa-lib-1.2.16.tar.bz2
 pushd alsa-lib-1.2.16
@@ -5889,9 +5906,10 @@ install -t /usr/share/licenses/libxcvt -Dm644 COPYING
 popd
 rm -rf libxcvt-0.1.3
 # Xorg-Server.
-tar -xf ../sources/xorg-server-21.1.24.tar.xz
-pushd xorg-server-21.1.24
+tar -xf ../sources/xorg-server-21.1.25.tar.xz
+pushd xorg-server-21.1.25
 patch -Np1 -i ../../patches/xorg-server-21.1.2-addxvfbrun.patch
+patch -Np1 -i ../../patches/xorg-server-21.1.25-upstreamfix.patch
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dglamor=true -Dlibunwind=true -Dsuid_wrapper=true -Dxephyr=true -Dxvfb=true -Dxkb_output_dir=/var/lib/xkb
 ninja -C build
 ninja -C build install
@@ -5900,16 +5918,16 @@ install -t /usr/share/man/man1 xvfb-run.1
 install -dm755 /etc/X11/xorg.conf.d
 install -t /usr/share/licenses/xorg-server -Dm644 COPYING
 popd
-rm -rf xorg-server-21.1.24
+rm -rf xorg-server-21.1.25
 # Xwayland.
-tar -xf ../sources/xwayland-24.1.13.tar.xz
-pushd xwayland-24.1.13
+tar -xf ../sources/xwayland-24.1.14.tar.xz
+pushd xwayland-24.1.14
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dxvfb=false -Dxkb_output_dir=/var/lib/xkb
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/xwayland -Dm644 COPYING
 popd
-rm -rf xwayland-24.1.13
+rm -rf xwayland-24.1.14
 # libinput.
 tar -xf ../sources/libinput-1.32.0.tar.bz2
 pushd libinput-1.32.0
@@ -5965,15 +5983,15 @@ install -t /usr/share/licenses/xf86-video-vesa -Dm644 COPYING
 popd
 rm -rf xf86-video-vesa-2.6.0
 # intel-gmmlib (x86_64 only).
-tar -xf ../sources/intel-gmmlib-22.10.0.tar.gz
-pushd gmmlib-intel-gmmlib-22.10.0
+tar -xf ../sources/intel-gmmlib-22.10.2.tar.gz
+pushd gmmlib-intel-gmmlib-22.10.2
 [ "$MBS_ARCH" != "x86_64" ] || CFLAGS="" CXXFLAGS="" CPPFLAGS="" LDFLAGS="" cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DRUN_TEST_SUITE=OFF -Wno-dev -G Ninja -B build
 [ "$MBS_ARCH" != "x86_64" ] || ninja -C build
 [ "$MBS_ARCH" != "x86_64" ] || ninja -C build install
 [ "$MBS_ARCH" != "x86_64" ] || install -t /usr/share/licenses/intel-gmmlib -Dm644 LICENSE.md
 [ "$MBS_ARCH" = "x86_64" ] || sed -i '/^intel-gmmlib$/d' /usr/share/massos/builtins
 popd
-rm -rf gmmlib-intel-gmmlib-22.10.0
+rm -rf gmmlib-intel-gmmlib-22.10.2
 # intel-vaapi-driver (x86_64 only).
 tar -xf ../sources/intel-vaapi-driver-2.4.1.tar.bz2
 pushd intel-vaapi-driver-2.4.1
@@ -5985,16 +6003,15 @@ pushd intel-vaapi-driver-2.4.1
 popd
 rm -rf intel-vaapi-driver-2.4.1
 # intel-media-driver (x86_64 only).
-tar -xf ../sources/intel-media-26.2.4.tar.gz
-pushd media-driver-intel-media-26.2.4
-patch -Np1 -i ../../patches/intel-media-driver-26.2.4-cmake400.patch
+tar -xf ../sources/intel-media-26.3.5.tar.gz
+pushd media-driver-intel-media-26.3.5
 [ "$MBS_ARCH" != "x86_64" ] || CFLAGS="" CXXFLAGS="" CPPFLAGS="" LDFLAGS="" cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DINSTALL_DRIVER_SYSCONF=OFF -DMEDIA_BUILD_FATAL_WARNINGS=OFF -Wno-dev -G Ninja -B build
 [ "$MBS_ARCH" != "x86_64" ] || ninja -C build
 [ "$MBS_ARCH" != "x86_64" ] || ninja -C build install
 [ "$MBS_ARCH" != "x86_64" ] || install -t /usr/share/licenses/intel-media-driver -Dm644 LICENSE.md
 [ "$MBS_ARCH" = "x86_64" ] || sed -i '/^intel-media-driver$/d' /usr/share/massos/builtins
 popd
-rm -rf media-driver-intel-media-26.2.4
+rm -rf media-driver-intel-media-26.3.5
 # xinit.
 tar -xf ../sources/xinit-1.4.4.tar.xz
 pushd xinit-1.4.4
@@ -6068,26 +6085,26 @@ install -t /usr/share/licenses/yq -Dm644 LICENSE
 popd
 rm -rf yq-4.53.3
 # parallel.
-tar -xf ../sources/parallel-20250322.tar.bz2
-pushd parallel-20250322
-patch -Np1 -i ../../patches/parallel-20250322-removecitation.patch
+tar -xf ../sources/parallel-20260922.tar.bz2
+pushd parallel-20260922
+patch -Np1 -i ../../patches/parallel-20260922-removecitation.patch
 autoreconf -fi
 ./configure --prefix=/usr
 make
 make install
 install -t /usr/share/licenses/parallel -Dm644 LICENSES/*
 popd
-rm -rf parallel-20250322
+rm -rf parallel-20260922
 # rdfind.
-tar -xf ../sources/rdfind-releases-1.7.0.tar.gz
-pushd rdfind-releases-1.7.0
-./bootstrap.sh
+tar -xf ../sources/rdfind-1.8.0.tar.gz
+pushd rdfind-1.8.0
+autoreconf -fi
 ./configure --prefix=/usr
 make
 make install
 install -t /usr/share/licenses/rdfind -Dm644 COPYING
 popd
-rm -rf rdfind-releases-1.7.0
+rm -rf rdfind-r1.8.0
 # ripgrep.
 tar -xf ../sources/ripgrep-15.1.0.tar.gz
 pushd ripgrep-15.1.0
@@ -6111,8 +6128,8 @@ install -t /usr/share/licenses/tldr -Dm644 LICENSE-APACHE LICENSE-MIT
 popd
 rm -rf tealdeer-1.8.1
 # hyfetch (provides neofetch).
-tar -xf ../sources/hyfetch-2.1.0.tar.gz
-pushd hyfetch-2.1.0
+tar -xf ../sources/hyfetch-2.1.1.tar.gz
+pushd hyfetch-2.1.1
 cargo build --release
 install -t /usr/bin -Dm755 target/release/hyfetch
 install -Dm755 neofetch /usr/bin/neowofetch
@@ -6120,16 +6137,16 @@ ln -sf neowofetch /usr/bin/neofetch
 install -t /usr/share/licenses/hyfetch -Dm644 LICENSE.md
 ln -sf hyfetch /usr/share/licenses/neofetch
 popd
-rm -rf hyfetch-2.1.0
+rm -rf hyfetch-2.1.1
 # fastfetch.
-tar -xf ../sources/fastfetch-2.68.1.tar.gz
-pushd fastfetch-2.68.1
+tar -xf ../sources/fastfetch-2.70.0.tar.gz
+pushd fastfetch-2.70.0
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DENABLE_SYSTEM_YYJSON=ON -DINSTALL_LICENSE=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/fastfetch -Dm644 LICENSE
 popd
-rm -rf fastfetch-2.68.1
+rm -rf fastfetch-2.70.0
 # htop.
 tar -xf ../sources/htop-3.4.1.tar.xz
 pushd htop-3.4.1
@@ -6264,8 +6281,9 @@ install -t /usr/share/licenses/mtools -Dm644 COPYING
 popd
 rm -rf mtools-4.0.49
 # bcachefs-tools.
-tar -xf ../sources/bcachefs-tools-1.39.6.tar.gz
-pushd bcachefs-tools-1.39.6
+tar -xf ../sources/bcachefs-tools-1.39.7.tar.gz
+pushd bcachefs-tools-1.39.7
+patch -Np1 -i ../../patches/bcachefs-tools-1.39.7-linux73.patch
 ## Initramfs scripts are inappropriate for dracut - throw them away.
 ## bcachefs will be built as an external module later.
 make PREFIX=/usr ROOT_SBINDIR=/usr/bin INITRAMFS_DIR=/tmp/.mbs_trash DKMSDIR=/tmp/.mbs_trash
@@ -6275,10 +6293,10 @@ bcachefs completions zsh > /usr/share/zsh/site-functions/_bcachefs
 bcachefs completions fish > /usr/share/fish/vendor_completions.d/bcachefs.fish
 install -t /usr/share/licenses/bcachefs-tools -Dm644 COPYING
 popd
-rm -rf bcachefs-tools-1.39.6
+rm -rf bcachefs-tools-1.39.7
 # Polkit.
-tar -xf ../sources/polkit-127.tar.gz
-pushd polkit-127
+tar -xf ../sources/polkit-128.tar.gz
+pushd polkit-128
 patch -Np1 -i ../../patches/polkit-127-pamconfig.patch
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dman=true -Dpam_prefix=/etc/pam.d -Dsession_tracking=logind -Dtests=false
 ninja -C build
@@ -6287,10 +6305,10 @@ systemd-sysusers
 systemctl enable polkit-agent-helper.socket
 install -t /usr/share/licenses/polkit -Dm644 COPYING
 popd
-rm -rf polkit-127
+rm -rf polkit-128
 # OpenSSH.
-tar -xf ../sources/openssh-10.4p1.tar.gz
-pushd openssh-10.4p1
+tar -xf ../sources/openssh-10.6p1.tar.gz
+pushd openssh-10.6p1
 install -o root -g sys -dm700 /var/lib/sshd
 echo 'u sshd - "sshd PrivSep" /var/lib/sshd' > /usr/lib/sysusers.d/sshd.conf
 systemd-sysusers
@@ -6304,7 +6322,7 @@ sed -i 's/#UsePAM no/UsePAM yes/' /etc/ssh/sshd_config
 rm -f /etc/ssh/ssh_host_*_key{,.pub}
 install -t /usr/share/licenses/openssh -Dm644 LICENCE
 popd
-rm -rf openssh-10.4p1
+rm -rf openssh-10.6p1
 # sshfs.
 tar -xf ../sources/sshfs-3.7.6.tar.xz
 pushd sshfs-3.7.6
@@ -6353,14 +6371,14 @@ install -t /usr/share/licenses/libtiff -Dm644 LICENSE.md
 popd
 rm -rf libtiff-v4.7.2
 # lcms2.
-tar -xf ../sources/lcms2-2.19.1.tar.gz
-pushd lcms2-2.19.1
+tar -xf ../sources/lcms2-2.20.tar.gz
+pushd lcms2-2.20
 ./configure --prefix=/usr --disable-static
 make
 make install
 install -t /usr/share/licenses/lcms2 -Dm644 LICENSE
 popd
-rm -rf lcms2-2.19.1
+rm -rf lcms2-2.20
 # JasPer.
 tar -xf ../sources/jasper-4.2.9.tar.gz
 pushd jasper-4.2.9
@@ -6389,8 +6407,8 @@ install -t /usr/share/licenses/wlroots -Dm644 LICENSE
 popd
 rm -rf wlroots-0.20.2
 # at-spi2-core (now provides ATK and at-spi2-atk).
-tar -xf ../sources/at-spi2-core-2.62.0.1.tar.gz
-pushd at-spi2-core-2.62.0.1
+tar -xf ../sources/at-spi2-core-2.62.1.tar.gz
+pushd at-spi2-core-2.62.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
@@ -6398,7 +6416,7 @@ install -t /usr/share/licenses/at-spi2-core -Dm644 COPYING
 ln -sf at-spi2-core /usr/share/licenses/at-spi2-atk
 ln -sf at-spi2-core /usr/share/licenses/atk
 popd
-rm -rf at-spi2-core-2.62.0.1
+rm -rf at-spi2-core-2.62.1
 # Atkmm.
 tar -xf ../sources/atkmm-2.28.5.tar.gz
 pushd atkmm-2.28.5
@@ -6418,14 +6436,14 @@ install -t /usr/share/licenses/gdk-pixbuf -Dm644 COPYING
 popd
 rm -rf gdk-pixbuf-2.44.8
 # Cairo.
-tar -xf ../sources/cairo-1.18.4.tar.bz2
-pushd cairo-1.18.4
+tar -xf ../sources/cairo-1.18.6.tar.bz2
+pushd cairo-1.18.6
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtee=enabled -Dtests=disabled -Dxlib-xcb=enabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/cairo -Dm644 COPYING{,-LGPL-2.1}
 popd
-rm -rf cairo-1.18.4
+rm -rf cairo-1.18.6
 # Cairomm.
 tar -xf ../sources/cairomm-1.14.6.tar.bz2
 pushd cairomm-1.14.6
@@ -6436,13 +6454,13 @@ install -t /usr/share/licenses/cairomm -Dm644 COPYING
 popd
 rm -rf cairomm-1.14.6
 # HarfBuzz (rebuild to support Cairo).
-tar -xf ../sources/harfbuzz-14.4.0.tar.xz
-pushd harfbuzz-14.4.0
+tar -xf ../sources/harfbuzz-15.0.0.tar.xz
+pushd harfbuzz-15.0.0
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dgraphite2=enabled -Dtests=disabled
 ninja -C build
 ninja -C build install
 popd
-rm -rf harfbuzz-14.4.0
+rm -rf harfbuzz-15.0.0
 # Pango.
 tar -xf ../sources/pango-1.58.2.tar.gz
 pushd pango-1.58.2
@@ -6567,14 +6585,14 @@ install -t /usr/share/licenses/libmanette -Dm644 COPYING
 popd
 rm -rf libmanette-0.2.11
 # librsvg.
-tar -xf ../sources/librsvg-2.63.2.tar.gz
-pushd librsvg-2.63.2
+tar -xf ../sources/librsvg-2.63.4.tar.gz
+pushd librsvg-2.63.4
 meson setup build --prefix=/usr --sbindir=bin --buildtype=release
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/librsvg -Dm644 COPYING.LIB
 popd
-rm -rf librsvg-2.63.2
+rm -rf librsvg-2.63.4
 # Colord.
 tar -xf ../sources/colord-1.4.8.tar.xz
 pushd colord-1.4.8
@@ -6641,14 +6659,14 @@ install -t /usr/share/licenses/libhandy -Dm644 COPYING
 popd
 rm -rf libhandy-1.8.3
 # GTK4 (initial build - rebuilt later for GStreamer and tinysparql support).
-tar -xf ../sources/gtk-4.24.0.tar.gz
-pushd gtk-4.24.0
+tar -xf ../sources/gtk-4.24.1.tar.gz
+pushd gtk-4.24.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dbroadway-backend=true -Dbuild-demos=false -Dbuild-examples=false -Dbuild-tests=false -Dbuild-testsuite=false -Dcloudproviders=enabled -Dcolord=enabled -Dintrospection=enabled -Dman-pages=true -Dmedia-gstreamer=disabled -Dprint-cups=enabled -Dsysprof=enabled -Dtracker=disabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/gtk4 -Dm644 COPYING
 popd
-rm -rf gtk-4.24.0
+rm -rf gtk-4.24.1
 # dconf-editor.
 tar -xf ../sources/dconf-editor-45.0.1.tar.gz
 cd dconf-editor-45.0.1
@@ -6770,42 +6788,42 @@ install -t /usr/share/licenses/exiv2 -Dm644 COPYING
 popd
 rm -rf exiv2-0.28.9
 # meson-python.
-tar -xf ../sources/meson_python-0.20.0.tar.gz
-pushd meson_python-0.20.0
+tar -xf ../sources/meson_python-0.22.1.tar.gz
+pushd meson_python-0.22.1
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/meson-python -Dm644 LICENSE LICENSES/MIT.txt
 popd
-rm -rf meson_python-0.20.0
+rm -rf meson_python-0.22.1
 # PyCairo.
-tar -xf ../sources/pycairo-1.29.1.tar.gz
-pushd pycairo-1.29.1
+tar -xf ../sources/pycairo-1.29.2.tar.gz
+pushd pycairo-1.29.2
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/pycairo -Dm644 COPYING{,-LGPL-2.1,-MPL-1.1}
 popd
-rm -rf pycairo-1.29.1
+rm -rf pycairo-1.29.2
 # PyGObject.
-tar -xf ../sources/pygobject-3.58.0.tar.gz
-pushd pygobject-3.58.0
+tar -xf ../sources/pygobject-3.58.1.tar.gz
+pushd pygobject-3.58.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/pygobject -Dm644 COPYING
 popd
-rm -rf pygobject-3.58.0
+rm -rf pygobject-3.58.1
 # dbus-python.
-tar -xf ../sources/dbus-python-1.4.0.tar.xz
-pushd dbus-python-1.4.0
+tar -xf ../sources/dbus_python-1.5.1.tar.gz
+pushd dbus_python-1.5.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtests=disabled
 ninja -C build
-tools/generate-pkginfo.py 1.4.0 PKG-INFO
+tools/generate-pkginfo.py 1.5.1 PKG-INFO
 ninja -C build install
-install -t "/usr/lib/$(readlink /usr/bin/python3)/site-packages/dbus_python-1.4.0-py$(readlink /usr/bin/python3 | sed -e 's/python//').egg-info" -Dm644 PKG-INFO
+install -t "/usr/lib/$(readlink /usr/bin/python3)/site-packages/dbus_python-1.5.1-py$(readlink /usr/bin/python3 | sed -e 's/python//').egg-info" -Dm644 PKG-INFO
 install -t /usr/share/licenses/dbus-python -Dm644 COPYING
 popd
-rm -rf dbus-python-1.4.0
+rm -rf dbus_python-1.5.1
 # python-dbusmock.
 tar -xf ../sources/python_dbusmock-0.38.1.tar.gz
 pushd python_dbusmock-0.38.1
@@ -6888,15 +6906,15 @@ install -t /usr/share/licenses/djvulibre -Dm644 COPYING COPYRIGHT
 popd
 rm -rf djvulibre-3.5.28
 # libraw.
-tar -xf ../sources/LibRaw-0.22.2.tar.gz
-pushd LibRaw-0.22.2
+tar -xf ../sources/LibRaw-0.22.3.tar.gz
+pushd LibRaw-0.22.3
 autoreconf -fi
 ./configure --prefix=/usr --enable-jasper --enable-jpeg --enable-lcms --disable-static
 make
 make install
 install -t /usr/share/licenses/libraw -Dm644 COPYRIGHT LICENSE.LGPL
 popd
-rm -rf LibRaw-0.22.2
+rm -rf LibRaw-0.22.3
 # libogg.
 tar -xf ../sources/libogg-1.3.6.tar.xz
 pushd libogg-1.3.6
@@ -7035,14 +7053,14 @@ install -t /usr/share/licenses/liblc3 -Dm644 LICENSE
 popd
 rm -rf liblc3-1.1.3
 # libical.
-tar -xf ../sources/libical-4.0.4.tar.gz
-pushd libical-4.0.4
+tar -xf ../sources/libical-4.0.7.tar.gz
+pushd libical-4.0.7
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DLIBICAL_BUILD_DOCS=OFF -DLIBICAL_BUILD_TESTING=OFF -DLIBICAL_GLIB_VAPI=ON -DLIBICAL_GOBJECT_INTROSPECTION=ON -DLIBICAL_JAVA_BINDINGS=OFF -Wno-dev -G Ninja -B build
 ninja -C build -j1
 ninja -C build install
 install -t /usr/share/licenses/libical -Dm644 COPYING.LESSER.txt LICENSE.txt LICENSES/*
 popd
-rm -rf libical-4.0.4
+rm -rf libical-4.0.7
 # BlueZ.
 tar -xf ../sources/bluez-5.87.tar.xz
 pushd bluez-5.87
@@ -7150,17 +7168,17 @@ install -t /usr/share/licenses/speech-dispatcher -Dm644 COPYING.{GPL-2,GPL-3,LGP
 popd
 rm -rf speech-dispatcher-0.12.1
 # SDL3 (initial build - will be rebuilt later for PipeWire support).
-tar -xf ../sources/SDL3-3.4.16.tar.gz
-pushd SDL3-3.4.16
+tar -xf ../sources/SDL3-3.4.20.tar.gz
+pushd SDL3-3.4.20
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DSDL_STATIC=OFF -DSDL_RPATH=OFF -DSDL_PIPEWIRE=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/sdl3 -Dm644 LICENSE.txt
 popd
-rm -rf SDL3-3.4.16
+rm -rf SDL3-3.4.20
 # sdl2-compat (provides SDL2).
-tar -xf ../sources/sdl2-compat-2.32.72.tar.gz
-pushd sdl2-compat-2.32.72
+tar -xf ../sources/sdl2-compat-2.32.74.tar.gz
+pushd sdl2-compat-2.32.74
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DSDL2COMPAT_TESTS=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
@@ -7168,17 +7186,17 @@ ln -sf sdl2-compat.pc /usr/lib/pkgconfig/sdl2.pc
 install -t /usr/share/licenses/sdl2-compat -Dm644 LICENSE.txt
 ln -sf sdl2-compat /usr/share/licenses/sdl2
 popd
-rm -rf sdl2-compat-2.32.72
+rm -rf sdl2-compat-2.32.74
 # sdl12-compat (provides SDL).
-tar -xf ../sources/sdl12-compat-release-1.2.76.tar.gz
-pushd sdl12-compat-release-1.2.76
+tar -xf ../sources/sdl12-compat-release-1.2.78.tar.gz
+pushd sdl12-compat-release-1.2.78
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DSDL12TESTS=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/sdl12-compat -Dm644 LICENSE.txt
 ln -sf sdl12-compat /usr/share/licenses/sdl
 popd
-rm -rf sdl12-compat-release-1.2.76
+rm -rf sdl12-compat-release-1.2.78
 # dmidecode.
 tar -xf ../sources/dmidecode-3.6.tar.xz
 pushd dmidecode-3.6
@@ -7197,8 +7215,8 @@ install -t /usr/share/licenses/laptop-detect -Dm644 debian/copyright
 popd
 rm -rf laptop-detect-0.16
 # flashrom.
-tar -xf ../sources/flashrom-v1.7.0.tar.xz
-pushd flashrom-v1.7.0
+tar -xf ../sources/flashrom-v1.8.0.tar.xz
+pushd flashrom-v1.8.0
 CFLAGS="" CXXFLAGS="" CPPFLAGS="" LDFLAGS="" meson setup build --prefix=/usr --sbindir=bin --buildtype=plain -Dprogrammer=all -Dtests=disabled
 ninja -C build
 ninja -C build install
@@ -7206,7 +7224,7 @@ rm -f /usr/lib/libflashrom.a
 sed 's|GROUP="plugdev"|TAG+="uaccess"|g' util/flashrom_udev.rules > /usr/lib/udev/rules.d/70-flashrom.rules
 install -t /usr/share/licenses/flashrom -Dm644 COPYING.rst
 popd
-rm -rf flashrom-v1.7.0
+rm -rf flashrom-v1.8.0
 # rrdtool.
 tar -xf ../sources/rrdtool-1.9.0.tar.gz
 pushd rrdtool-1.9.0
@@ -7240,18 +7258,16 @@ install -t /usr/share/licenses/libpcap -Dm644 LICENSE
 popd
 rm -rf libpcap-1.10.7
 # Net-SNMP.
-tar -xf ../sources/net-snmp-5.9.4.tar.gz
-pushd net-snmp-5.9.4
-patch -Np1 -i ../../patches/net-snmp-5.9.4-manyfixes.patch
+tar -xf ../sources/net-snmp-5.9.5.2.tar.gz
+pushd net-snmp-5.9.5.2
+patch -Np1 -i ../../patches/net-snmp-5.9.5.2-fixes.patch
 autoreconf -fi
-./configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --mandir=/usr/share/man --disable-static --enable-blumenthal-aes --enable-ipv6 --enable-ucd-snmp-compatibility --with-default-snmp-version=3 --with-logfile=/var/log/snmpd.log --with-mib-modules="host misc/ipfwacc ucd-snmp/diskio tunnel ucd-snmp/dlmod ucd-snmp/lmsensorsMib" --with-persistent-directory=/var/net-snmp --with-sys-contact=root@localhost --with-sys-location=Unknown --without-pcre --without-python-modules
+./configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --mandir=/usr/share/man --disable-static --enable-blumenthal-aes --enable-ipv6 --enable-ucd-snmp-compatibility --with-default-snmp-version=3 --with-logfile=/var/log/snmpd.log --with-mib-modules="host misc/ipfwacc ucd-snmp/diskio tunnel ucd-snmp/dlmod ucd-snmp/lmsensorsMib" --with-persistent-directory=/var/net-snmp --with-python-modules --with-sys-contact=root@localhost --with-sys-location=Unknown
 make NETSNMP_DONT_CHECK_VERSION=1
 make -j1 INSTALLDIRS=vendor install
-python -m build -nw -o python/dist python
-python -m installer --compile-bytecode 1 python/dist/*.whl
 install -t /usr/share/licenses/net-snmp -Dm644 COPYING
 popd
-rm -rf net-snmp-5.9.4
+rm -rf net-snmp-5.9.5.2
 # ppp.
 tar -xf ../sources/ppp-2.5.2.tar.gz
 pushd ppp-2.5.2
@@ -7279,8 +7295,8 @@ END
 popd
 rm -rf ppp-2.5.2
 # Vim.
-tar -xf ../sources/vim-9.2.1122.tar.gz
-pushd vim-9.2.1122
+tar -xf ../sources/vim-9.2.1252.tar.gz
+pushd vim-9.2.1252
 echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
 echo '#define SYS_GVIMRC_FILE "/etc/gvimrc"' >> src/feature.h
 ./configure --prefix=/usr --with-features=huge --enable-gpm --enable-gui=gtk3 --with-tlib=ncursesw --enable-luainterp --enable-perlinterp --enable-python3interp=dynamic --enable-rubyinterp --enable-tclinterp --with-tclsh=tclsh --with-compiledby="MassOS"
@@ -7303,7 +7319,7 @@ rm -f /usr/share/applications/vim.desktop
 rm -f /usr/share/applications/gvim.desktop
 install -t /usr/share/licenses/vim -Dm644 LICENSE
 popd
-rm -rf vim-9.2.1122
+rm -rf vim-9.2.1252
 # libwpe.
 tar -xf ../sources/libwpe-1.16.2.tar.xz
 pushd libwpe-1.16.2
@@ -7423,14 +7439,14 @@ install -t /usr/share/licenses/gnome-keyring -Dm644 COPYING COPYING.LIB
 popd
 rm -rf gnome-keyring-51.1
 # Poppler.
-tar -xf ../sources/poppler-26.09.0.tar.xz
-pushd poppler-26.09.0
+tar -xf ../sources/poppler-26.10.0.tar.xz
+pushd poppler-26.10.0
 cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_CPP_TESTS=OFF -DBUILD_GTK_TESTS=OFF -DBUILD_MANUAL_TESTS=OFF -DENABLE_QT5=OFF -DENABLE_QT6=OFF -DENABLE_UNSTABLE_API_ABI_HEADERS=ON -DENABLE_ZLIB_UNCOMPRESS=ON -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/poppler -Dm644 COPYING{,3}
 popd
-rm -rf poppler-26.09.0
+rm -rf poppler-26.10.0
 # poppler-data.
 tar -xf ../sources/poppler-data-0.4.12.tar.gz
 pushd poppler-data-0.4.12
@@ -7573,14 +7589,13 @@ install -t /usr/share/licenses/tk -Dm644 license.terms
 popd
 rm -rf tk8.6.18
 # Python (rebuild to support SQLite and Tk).
-tar -xf ../sources/Python-3.14.7.tar.xz
-pushd Python-3.14.7
-patch -Np1 -i ../../patches/python-3.14.5-openssl4.patch
+tar -xf ../sources/Python-3.15.2.tar.xz
+pushd Python-3.15.2
 ./configure --prefix=/usr --enable-shared --enable-optimizations --with-system-expat --with-system-libmpdec --without-ensurepip --without-static-libpython --disable-test-modules
 make
 make install
 popd
-rm -rf Python-3.14.7
+rm -rf Python-3.15.2
 # dnspython.
 tar -xf ../sources/dnspython-2.7.0.tar.gz
 pushd dnspython-2.7.0
@@ -7614,13 +7629,13 @@ install -t /usr/share/licenses/idna -Dm644 LICENSE.md
 popd
 rm -rf idna-3.18
 # cffi.
-tar -xf ../sources/cffi-2.0.0.tar.gz
-pushd cffi-2.0.0
+tar -xf ../sources/cffi-2.1.1.tar.gz
+pushd cffi-2.1.1
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/cffi -Dm644 LICENSE
 popd
-rm -rf cffi-2.0.0
+rm -rf cffi-2.1.1
 # glad.
 tar -xf ../sources/glad-2.0.8.tar.gz
 pushd glad-2.0.8
@@ -7630,29 +7645,29 @@ install -t /usr/share/licenses/glad -Dm644 LICENSE
 popd
 rm -rf glad-2.0.8
 # setuptools-rust.
-tar -xf ../sources/setuptools-rust-1.12.1.tar.gz
-pushd setuptools-rust-1.12.1
+tar -xf ../sources/setuptools-rust-1.13.0.tar.gz
+pushd setuptools-rust-1.13.0
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/setuptools-rust -Dm644 LICENSE
 popd
-rm -rf setuptools-rust-1.12.1
+rm -rf setuptools-rust-1.13.0
 # maturin.
-tar -xf ../sources/maturin-1.15.0.tar.gz
-pushd maturin-1.15.0
+tar -xf ../sources/maturin-1.16.0.tar.gz
+pushd maturin-1.16.0
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/maturin -Dm644 license-{apache,mit}
 popd
-rm -rf maturin-1.15.0
+rm -rf maturin-1.16.0
 # cryptography.
-tar -xf ../sources/cryptography-50.0.1.tar.gz
-pushd cryptography-50.0.1
+tar -xf ../sources/cryptography-50.0.2.tar.gz
+pushd cryptography-50.0.2
 CC=clang RUSTFLAGS="$RUSTFLAGS -Clinker-plugin-lto -Clinker=clang -Clink-arg=-fuse-ld=lld" python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/cryptography -Dm644 LICENSE{,.APACHE,.BSD}
 popd
-rm -rf cryptography-50.0.1
+rm -rf cryptography-50.0.2
 # pyopenssl.
 tar -xf ../sources/pyopenssl-25.0.0.tar.gz
 pushd pyopenssl-25.0.0
@@ -7662,13 +7677,13 @@ install -t /usr/share/licenses/pyopenssl -Dm644 LICENSE
 popd
 rm -rf pyopenssl-25.0.0
 # urllib3.
-tar -xf ../sources/urllib3-2.7.0.tar.gz
-pushd urllib3-2.7.0
+tar -xf ../sources/urllib3-2.8.0.tar.gz
+pushd urllib3-2.8.0
 python -m build -nw -o dist
 python -m installer --compile-bytecode 1 dist/*.whl
 install -t /usr/share/licenses/urllib3 -Dm644 LICENSE.txt
 popd
-rm -rf urllib3-2.7.0
+rm -rf urllib3-2.8.0
 # requests.
 tar -xf ../sources/requests-2.34.2.tar.gz
 pushd requests-2.34.2
@@ -7811,15 +7826,15 @@ install -t /usr/share/licenses/newt -Dm644 COPYING
 popd
 rm -rf newt-0.52.25
 # UPower.
-tar -xf ../sources/upower-v1.91.4.tar.bz2
-pushd upower-v1.91.4
+tar -xf ../sources/upower-v1.91.5.tar.bz2
+pushd upower-v1.91.5
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dinstalled_tests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/upower -Dm644 COPYING
 systemctl enable upower
 popd
-rm -rf upower-v1.91.4
+rm -rf upower-v1.91.5
 # power-profiles-daemon.
 tar -xf ../sources/power-profiles-daemon-0.30.tar.bz2
 pushd power-profiles-daemon-0.30
@@ -7863,14 +7878,14 @@ install -t /usr/share/licenses/libnma-gtk4 -Dm644 COPYING{,.LGPL}
 popd
 rm -rf libnma-1.10.6
 # libnotify.
-tar -xf ../sources/libnotify-0.8.8.tar.gz
-pushd libnotify-0.8.8
+tar -xf ../sources/libnotify-0.8.9.tar.gz
+pushd libnotify-0.8.9
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dman=false -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/libnotify -Dm644 COPYING
 popd
-rm -rf libnotify-0.8.8
+rm -rf libnotify-0.8.9
 # startup-notification.
 tar -xf ../sources/startup-notification-0.12.tar.gz
 pushd startup-notification-0.12
@@ -7939,14 +7954,14 @@ install -t /usr/share/licenses/libproxy -Dm644 COPYING
 popd
 rm -rf libproxy-0.5.12
 # glib-networking.
-tar -xf ../sources/glib-networking-2.90.0.tar.gz
-pushd glib-networking-2.90.0
+tar -xf ../sources/glib-networking-2.90.1.tar.gz
+pushd glib-networking-2.90.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/glib-networking -Dm644 COPYING
 popd
-rm -rf glib-networking-2.90.0
+rm -rf glib-networking-2.90.1
 # libsoup.
 tar -xf ../sources/libsoup-2.74.3.tar.gz
 pushd libsoup-2.74.3
@@ -7958,15 +7973,14 @@ install -t /usr/share/licenses/libsoup -Dm644 COPYING
 popd
 rm -rf libsoup-2.74.3
 # libsoup3.
-tar -xf ../sources/libsoup-3.6.5.tar.gz
-pushd libsoup-3.6.5
-patch -Np1 -i ../../patches/libsoup-3.6.5-securityfixes.patch
+tar -xf ../sources/libsoup-3.8.1.tar.gz
+pushd libsoup-3.8.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dpkcs11_tests=disabled -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/libsoup3 -Dm644 COPYING
 popd
-rm -rf libsoup-3.6.5
+rm -rf libsoup-3.8.1
 # tinysparql.
 tar -xf ../sources/tinysparql-3.12.0.tar.gz
 pushd tinysparql-3.12.0
@@ -8035,23 +8049,23 @@ install -t /usr/share/licenses/appstream-glib -Dm644 COPYING
 popd
 rm -rf appstream-glib-appstream_glib_0_8_4
 # Bubblewrap.
-tar -xf ../sources/bubblewrap-0.12.0.tar.xz
-pushd bubblewrap-0.12.0
+tar -xf ../sources/bubblewrap-0.13.1.tar.xz
+pushd bubblewrap-0.13.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/bubblewrap -Dm644 COPYING
 popd
-rm -rf bubblewrap-0.12.0
+rm -rf bubblewrap-0.13.1
 # xdg-dbus-proxy.
-tar -xf ../sources/xdg-dbus-proxy-0.1.8.tar.xz
-pushd xdg-dbus-proxy-0.1.8
+tar -xf ../sources/xdg-dbus-proxy-0.1.9.tar.xz
+pushd xdg-dbus-proxy-0.1.9
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/xdg-dbus-proxy -Dm644 COPYING
 popd
-rm -rf xdg-dbus-proxy-0.1.8
+rm -rf xdg-dbus-proxy-0.1.9
 # Malcontent (initial build without malcontent-ui due to circular dependency).
 tar -xf ../sources/malcontent-0.13.0.tar.bz2
 pushd malcontent-0.13.0
@@ -8064,8 +8078,8 @@ install -t /usr/share/licenses/malcontent -Dm644 COPYING{,-DOCS}
 popd
 rm -rf malcontent-0.13.0
 # Flatpak.
-tar -xf ../sources/flatpak-1.18.0.tar.xz
-pushd flatpak-1.18.0
+tar -xf ../sources/flatpak-1.18.4.tar.xz
+pushd flatpak-1.18.4
 patch -Np1 -i ../../patches/flatpak-1.14.5-flathubrepo.patch
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dsystem_bubblewrap=bwrap -Dsystem_dbus_proxy=xdg-dbus-proxy -Dtests=false
 ninja -C build
@@ -8086,7 +8100,7 @@ systemd-sysusers
 flatpak remote-add --if-not-exists flathub ./flathub.flatpakrepo
 install -t /usr/share/licenses/flatpak -Dm644 COPYING
 popd
-rm -rf flatpak-1.18.0
+rm -rf flatpak-1.18.4
 # libportal / libportal-gtk3 / libportal-gtk4.
 tar -xf ../sources/libportal-0.9.1.tar.xz
 pushd libportal-0.9.1
@@ -8120,35 +8134,35 @@ install -t /usr/share/licenses/geoclue -Dm644 COPYING{,.LIB}
 popd
 rm -rf geoclue-2.8.2
 # passim.
-tar -xf ../sources/passim-0.1.11.tar.xz
-pushd passim-0.1.11
+tar -xf ../sources/passim-0.1.12.tar.xz
+pushd passim-0.1.12
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 systemd-sysusers
 install -t /usr/share/licenses/passim -Dm644 LICENSE
 popd
-rm -rf passim-0.1.11
+rm -rf passim-0.1.12
 # fwupd-efi.
-tar -xf ../sources/fwupd-efi-1.8.tar.gz
-pushd fwupd-efi-1.8
+tar -xf ../sources/fwupd-efi-1.9.tar.gz
+pushd fwupd-efi-1.9
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Defi_sbat_distro_id=massos -Defi_sbat_distro_summary=MassOS -Defi_sbat_distro_pkgname=fwupd-efi -Defi_sbat_distro_version=1.8 -Defi_sbat_distro_url=https://massos.org
 ninja -C build
 ninja -C build install
 sbsign --key ../../extras/secureboot/db.key --cert ../../extras/secureboot/db.crt /usr/libexec/fwupd/efi/fwupd"$MBS_ARCH_EFI".efi
 install -t /usr/share/licenses/fwupd-efi -Dm644 COPYING
 popd
-rm -rf fwupd-efi-1.8
+rm -rf fwupd-efi-1.9
 # fwupd.
-tar -xf ../sources/fwupd-2.1.2.tar.xz
-pushd fwupd-2.1.2
+tar -xf ../sources/fwupd-2.1.9.tar.xz
+pushd fwupd-2.1.9
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Defi_binary=false -Dsupported_build=enabled -Dsystemd_unit_user=fwupd -Dtests=false
 ninja -C build
 ninja -C build install
 systemd-sysusers
 install -t /usr/share/licenses/fwupd -Dm644 COPYING
 popd
-rm -rf fwupd-2.1.2
+rm -rf fwupd-2.1.9
 # libcdio.
 tar -xf ../sources/libcdio-2.2.0.tar.bz2
 pushd libcdio-2.2.0
@@ -8457,8 +8471,8 @@ install -t /usr/share/licenses/xvidcore -Dm644 ../../LICENSE
 popd; popd
 rm -rf xvidcore
 # libaom.
-tar -xf ../sources/libaom-3.15.0.tar.gz
-pushd libaom-3.15.0
+tar -xf ../sources/libaom-3.15.2.tar.gz
+pushd libaom-3.15.2
 sed -i 's/aom aom_static/aom/' cmake/aom_install.cmake
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=1 -DENABLE_DOCS=0 -DENABLE_TESTS=0 -Wno-dev -G Ninja -B build
 ninja -C build
@@ -8466,16 +8480,16 @@ ninja -C build install
 rm -f /usr/lib/libaom.a
 install -t /usr/share/licenses/libaom -Dm644 LICENSE PATENTS
 popd
-rm -rf libaom-3.15.0
+rm -rf libaom-3.15.2
 # SVT-AV1.
-tar -xf ../sources/SVT-AV1-v4.2.0.tar.bz2
-pushd SVT-AV1-v4.2.0
+tar -xf ../sources/SVT-AV1-v4.3.0.tar.bz2
+pushd SVT-AV1-v4.3.0
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=ON -DNATIVE=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/svt-av1 -Dm644 {LICENSE{,-BSD2},PATENTS}.md
 popd
-rm -rf SVT-AV1-v4.2.0
+rm -rf SVT-AV1-v4.3.0
 # dav1d.
 tar -xf ../sources/dav1d-1.5.4.tar.gz
 pushd dav1d-1.5.4
@@ -8515,14 +8529,14 @@ install -t /usr/share/licenses/dovi-tool -Dm644 LICENSE
 popd
 rm -rf dovi_tool-2.3.1
 # libplacebo.
-tar -xf ../sources/libplacebo-7.360.1.tar.gz
-pushd libplacebo-7.360.1
+tar -xf ../sources/libplacebo-7.387.0.tar.gz
+pushd libplacebo-7.387.0
 meson setup build --prefix=/usr --buildtype=minsize --sbindir=bin -Dglslang=enabled -Ddemos=false -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/libplacebo -Dm644 LICENSE
 popd
-rm -rf libplacebo-7.360.1
+rm -rf libplacebo-7.387.0
 # wavpack.
 tar -xf ../sources/wavpack-5.8.1.tar.xz
 pushd wavpack-5.8.1
@@ -8583,14 +8597,14 @@ install -t /usr/share/licenses/libyuv -Dm644 LICENSE PATENTS
 popd
 rm -rf libyuv-1b1c058787474b1a54cd7c0d7cee38db9e0816c6
 # libheif.
-tar -xf ../sources/libheif-1.23.4.tar.gz
-pushd libheif-1.23.4
+tar -xf ../sources/libheif-1.23.7.tar.gz
+pushd libheif-1.23.7
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_TESTING=OFF -DWITH_EXAMPLE_HEIF_THUMB=OFF -DWITH_GDK_PIXBUF=OFF -DWITH_AOM_DECODER=ON -DWITH_AOM_ENCODER=ON -DWITH_DAV1D=ON -DWITH_JPEG_DECODER=ON -DWITH_JPEG_ENCODER=ON -DWITH_LIBDE265=ON -DWITH_OpenJPEG_DECODER=ON -DWITH_OpenJPEG_ENCODER=ON -DWITH_RAV1E=ON -DWITH_SvtEnc=ON -DWITH_X265=ON -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/libheif -Dm644 COPYING
 popd
-rm -rf libheif-1.23.4
+rm -rf libheif-1.23.7
 # libavif.
 tar -xf ../sources/libavif-1.4.2.tar.gz
 pushd libavif-1.4.2
@@ -8610,32 +8624,32 @@ install -t /usr/share/licenses/chafa -Dm644 COPYING{,.LESSER}
 popd
 rm -rf chafa-1.14.5
 # HarfBuzz (rebuild again to support chafa).
-tar -xf ../sources/harfbuzz-14.4.0.tar.xz
-pushd harfbuzz-14.4.0
+tar -xf ../sources/harfbuzz-15.0.0.tar.xz
+pushd harfbuzz-15.0.0
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dgraphite2=enabled -Dtests=disabled
 ninja -C build
 ninja -C build install
 popd
-rm -rf harfbuzz-14.4.0
+rm -rf harfbuzz-15.0.0
 # FAAC.
-tar -xf ../sources/faac-1.50.tar.gz
-pushd faac-faac-1.50
+tar -xf ../sources/faac-2.2.tar.gz
+pushd faac-faac-2.2
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 rm -f /usr/lib/libfaac.a
-install -t /usr/share/licenses/faac -Dm644 COPYING README
+install -t /usr/share/licenses/faac -Dm644 COPYING README.md
 popd
-rm -rf faac-faac-1.50
+rm -rf faac-faac-2.2
 # FAAD2.
-tar -xf ../sources/faad2-2.11.2.tar.gz
-pushd faad2-2.11.2
+tar -xf ../sources/faad2-2.11.4.tar.gz
+pushd faad2-2.11.4
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/faad2 -Dm644 COPYING
 popd
-rm -rf faad2-2.11.2
+rm -rf faad2-2.11.4
 # kvazaar.
 tar -xf ../sources/kvazaar-2.3.1.tar.xz
 pushd kvazaar-2.3.1
@@ -8646,7 +8660,7 @@ install -t /usr/share/licenses/kvazaar -Dm644 LICENSE
 popd
 rm -rf kvazaar-2.3.1
 # AMF-Headers.
-tar --no-same-owner -xf ../sources/AMF-headers-v1.5.2.tar.gz -C /usr/include --strip-components=1
+tar --no-same-owner -xf ../sources/AMF-headers-v1.5.3.tar.gz -C /usr/include --strip-components=1
 head -n31 /usr/include/AMF/core/Platform.h | install -Dm644 /dev/stdin /usr/share/licenses/amf-headers/LICENSE.txt
 # nv-codec-headers.
 tar -xf ../sources/nv-codec-headers-13.1.15.0.tar.gz
@@ -8686,12 +8700,12 @@ ninja -C build
 ninja -C build install
 popd
 rm -rf openal-soft-1.24.3
-# GStreamer / gst-plugins-{base,good,bad,ugly} / gst-libav / gstreamer-vaapi / gst-editing-services / gst-python
-tar -xf ../sources/gstreamer-1.28.7.tar.bz2
-pushd gstreamer-1.28.7
+# GStreamer / gst-plugins-{base,good,bad,ugly} / gst-libav / gst-editing-services / gst-python
+tar -xf ../sources/gstreamer-1.28.8.tar.bz2
+pushd gstreamer-1.28.8
 mkdir -p subprojects/gl-headers
 tar -xf ../../sources/gl-headers-1d237e3.tar.bz2 -C subprojects/gl-headers --strip-components=1
-CFLAGS="" CXXFLAGS="" CPPFLAGS="" LDFLAGS="" meson setup build --prefix=/usr --sbindir=bin --buildtype=release -Ddevtools=disabled -Dexamples=disabled -Dglib_assert=false -Dglib_checks=false -Dglib_debug=disabled -Dgpl=enabled -Dgst-examples=disabled -Dlibnice=disabled -Dorc-source=system -Dpackage-name="MassOS GStreamer 1.28.7" -Dpackage-origin="https://massos.org" -Drtsp_server=disabled -Dtests=disabled -Dgst-plugins-bad:aja=disabled -Dgst-plugins-bad:avtp=disabled -Dgst-plugins-bad:fdkaac=disabled -Dgst-plugins-bad:gpl=enabled -Dgst-plugins-bad:iqa=disabled -Dgst-plugins-bad:srtp=disabled -Dgst-plugins-bad:tinyalsa=disabled -Dgst-plugins-bad:vmaf=disabled -Dgst-plugins-bad:webrtcdsp=disabled -Dgst-plugins-ugly:gpl=enabled
+CFLAGS="" CXXFLAGS="" CPPFLAGS="" LDFLAGS="" meson setup build --prefix=/usr --sbindir=bin --buildtype=release -Ddevtools=disabled -Dexamples=disabled -Dglib_assert=false -Dglib_checks=false -Dglib_debug=disabled -Dgpl=enabled -Dgst-examples=disabled -Dlibnice=disabled -Dorc-source=system -Dpackage-name="MassOS GStreamer 1.28.8" -Dpackage-origin="https://massos.org" -Drtsp_server=disabled -Dtests=disabled -Dgst-plugins-bad:aja=disabled -Dgst-plugins-bad:avtp=disabled -Dgst-plugins-bad:fdkaac=disabled -Dgst-plugins-bad:gpl=enabled -Dgst-plugins-bad:iqa=disabled -Dgst-plugins-bad:srtp=disabled -Dgst-plugins-bad:tinyalsa=disabled -Dgst-plugins-bad:vmaf=disabled -Dgst-plugins-bad:webrtcdsp=disabled -Dgst-plugins-ugly:gpl=enabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/gstreamer -Dm644 LICENSE
@@ -8703,21 +8717,21 @@ install -t /usr/share/licenses/gst-libav -Dm644 subprojects/gst-libav/COPYING
 install -t /usr/share/licenses/gst-editing-services -Dm644 subprojects/gst-editing-services/COPYING{,.LIB}
 install -t /usr/share/licenses/gst-python -Dm644 subprojects/gst-python/COPYING
 popd
-rm -rf gstreamer-1.28.7
+rm -rf gstreamer-1.28.8
 # nvidia-vaapi-driver.
-tar -xf ../sources/nvidia-vaapi-driver-0.0.13.tar.gz
-pushd nvidia-vaapi-driver-0.0.13
+tar -xf ../sources/nvidia-vaapi-driver-0.0.18.tar.gz
+pushd nvidia-vaapi-driver-0.0.18
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/nvidia-vaapi-driver -Dm644 COPYING
 popd
-rm -rf nvidia-vaapi-driver-0.0.13
+rm -rf nvidia-vaapi-driver-0.0.18
 # PipeWire + WirePlumber.
-tar -xf ../sources/pipewire-1.6.9.tar.bz2
-pushd pipewire-1.6.9
+tar -xf ../sources/pipewire-1.6.10.tar.bz2
+pushd pipewire-1.6.10
 mkdir -p subprojects/wireplumber
-tar -xf ../../sources/wireplumber-0.5.17.tar.bz2 -C subprojects/wireplumber --strip-components=1
+tar -xf ../../sources/wireplumber-0.5.18.tar.bz2 -C subprojects/wireplumber --strip-components=1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dbluez5-backend-native-mm=enabled -Dexamples=disabled -Dffmpeg=enabled -Dpw-cat-ffmpeg=enabled -Dtests=disabled -Dvulkan=enabled -Dsession-managers=wireplumber -Dwireplumber:system-lua=true -Dwireplumber:tests=false
 ninja -C build
 ninja -C build install
@@ -8730,34 +8744,34 @@ echo "autospawn = no" >> /etc/pulse/client.conf
 install -t /usr/share/licenses/pipewire -Dm644 COPYING
 install -t /usr/share/licenses/wireplumber -Dm644 subprojects/wireplumber/LICENSE
 popd
-rm -rf pipewire-1.6.9
+rm -rf pipewire-1.6.10
 # SDL3 (rebuild for PipeWire support).
-tar -xf ../sources/SDL3-3.4.16.tar.gz
-pushd SDL3-3.4.16
+tar -xf ../sources/SDL3-3.4.20.tar.gz
+pushd SDL3-3.4.20
 cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=MinSizeRel -DSDL_STATIC=OFF -DSDL_RPATH=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/sdl3 -Dm644 LICENSE.txt
 popd
-rm -rf SDL3-3.4.16
+rm -rf SDL3-3.4.20
 # GTK4 (rebuild to support GStreamer and tinysparql).
-tar -xf ../sources/gtk-4.24.0.tar.gz
-pushd gtk-4.24.0
+tar -xf ../sources/gtk-4.24.1.tar.gz
+pushd gtk-4.24.1
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dbroadway-backend=true -Dbuild-demos=false -Dbuild-examples=false -Dbuild-tests=false -Dbuild-testsuite=false -Dcloudproviders=enabled -Dcolord=enabled -Dintrospection=enabled -Dman-pages=true -Dmedia-gstreamer=enabled -Dprint-cups=enabled -Dsysprof=enabled -Dtracker=enabled
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/gtk4 -Dm644 COPYING
 popd
-rm -rf gtk-4.24.0
+rm -rf gtk-4.24.1
 # glycin.
-tar -xf ../sources/glycin-2.2.1.tar.gz
-pushd glycin-2.2.1
+tar -xf ../sources/glycin-2.2.5.tar.gz
+pushd glycin-2.2.5
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dloaders=glycin-heif,glycin-image-rs,glycin-jxl,glycin-raw,glycin-svg -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/glycin -Dm644 LICENSE{,-LGPL-2.1,-MPL-2.0}
 popd
-rm -rf glycin-2.2.1
+rm -rf glycin-2.2.5
 # GDK-Pixbuf (rebuild - glycin now provides most loaders and the thumbnailer).
 tar -xf ../sources/gdk-pixbuf-2.44.8.tar.gz
 pushd gdk-pixbuf-2.44.8
@@ -8777,8 +8791,8 @@ install -t /usr/share/licenses/libadwaita -Dm644 COPYING
 popd
 rm -rf libadwaita-1.10.0
 # gst-plugin-gtk4 / gst-plugin-dav1d / gst-plugin-rav1e (from gst-plugins-rs).
-tar -xf ../sources/gst-plugins-rs-0.15.3.tar.bz2
-pushd gst-plugins-rs-0.15.3
+tar -xf ../sources/gst-plugins-rs-0.15.4.tar.bz2
+pushd gst-plugins-rs-0.15.4
 pushd video/gtk4
 cargo build --release
 popd
@@ -8793,7 +8807,7 @@ install -t /usr/share/licenses/gst-plugin-gtk4 -Dm644 video/gtk4/LICENSE-MPL-2.0
 install -t /usr/share/licenses/gst-plugin-dav1d -Dm644 video/dav1d/LICENSE-{APACHE,MIT}
 install -t /usr/share/licenses/gst-plugin-rav1e -Dm644 video/rav1e/LICENSE-{APACHE,MIT}
 popd
-rm -rf gst-plugins-rs-0.15.3
+rm -rf gst-plugins-rs-0.15.4
 # colord-gtk.
 tar -xf ../sources/colord-gtk-0.3.1.tar.gz
 pushd colord-gtk-0.3.1
@@ -8842,15 +8856,15 @@ install -t /usr/share/licenses/xdg-desktop-portal-wlr -Dm644 LICENSE
 popd
 rm -rf xdg-desktop-portal-wlr-0.8.3
 # WebKitGTK.
-tar -xf ../sources/webkitgtk-2.54.0.tar.xz
-pushd webkitgtk-2.54.0
+tar -xf ../sources/webkitgtk-2.54.2.tar.xz
+pushd webkitgtk-2.54.2
 cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_SKIP_RPATH=ON -DPORT=GTK -DLIB_INSTALL_DIR=/usr/lib -DENABLE_BUBBLEWRAP_SANDBOX=ON -DENABLE_GAMEPAD=ON -DENABLE_MINIBROWSER=ON -DENABLE_SPEECH_SYNTHESIS=OFF -DUSE_AVIF=ON -DUSE_GTK4=OFF -DUSE_LIBBACKTRACE=OFF -DUSE_LIBHYPHEN=OFF -Wno-dev -G Ninja -B build
 ninja -C build
 ninja -C build install
 install -dm755 /usr/share/licenses/webkitgtk
 while IFS= read -r file; do echo "### $file ###"; cat "$file"; done <<< "$(find Source -name 'COPYING*' -o -name 'LICENSE*')" > /usr/share/licenses/webkitgtk/LICENSE
 popd
-rm -rf webkitgtk-2.54.0
+rm -rf webkitgtk-2.54.2
 # Cogl.
 tar -xf ../sources/cogl-1.22.8.tar.xz
 pushd cogl-1.22.8
@@ -8897,14 +8911,14 @@ install -t /usr/share/licenses/libchamplain -Dm644 COPYING
 popd
 rm -rf libchamplain-0.12.21
 # gspell.
-tar -xf ../sources/gspell-1.14.3.tar.gz
-pushd gspell-1.14.3
+tar -xf ../sources/gspell-1.14.5.tar.gz
+pushd gspell-1.14.5
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dinstall_tests=false -Dtests=false
 ninja -C build
 ninja -C build install
 install -t /usr/share/licenses/gspell -Dm644 LICENSES/LGPL-2.1-or-later.txt
 popd
-rm -rf gspell-1.14.3
+rm -rf gspell-1.14.5
 # gnome-online-accounts.
 tar -xf ../sources/gnome-online-accounts-3.58.1.tar.gz
 pushd gnome-online-accounts-3.58.1
@@ -9002,9 +9016,8 @@ install -t /usr/share/licenses/gvfs -Dm644 COPYING
 popd
 rm -rf gvfs-1.62.0
 # Plymouth.
-tar -xf ../sources/plymouth-24.004.60-149-g4a3c171d.tar.bz2
-pushd plymouth-4a3c171d-4a3c171df86de1e6d2586fd09382fe4f6b69d307
-echo -e '#!/bin/sh\necho 24.004.60-149-g4a3c171d' > scripts/generate-version.sh
+tar -xf ../sources/plymouth-26.134.222.tar.bz2
+pushd plymouth-26.134.222
 meson setup build --prefix=/usr --sbindir=bin --buildtype=minsize -Dlogo=/usr/share/massos/massos-logo-sidetext.png -Drelease-file=/etc/os-release
 ninja -C build
 ninja -C build install
@@ -9014,7 +9027,7 @@ sed -i 's/Theme=spinner/Theme=bgrt/' /usr/share/plymouth/plymouthd.defaults
 echo "UseSimpledrm=1" >> /usr/share/plymouth/plymouthd.defaults
 install -t /usr/share/licenses/plymouth -Dm644 COPYING
 popd
-rm -rf plymouth-4a3c171d-4a3c171df86de1e6d2586fd09382fe4f6b69d307
+rm -rf plymouth-26.134.222
 # Busybox.
 tar -xf ../sources/busybox-1.38.0.tar.bz2
 pushd busybox-1.38.0
@@ -9026,16 +9039,15 @@ install -t /usr/share/licenses/busybox -Dm644 LICENSE
 popd
 rm -rf busybox-1.38.0
 # memtest86+ (only supported on x86_64 systems).
-tar -xf ../sources/memtest86plus-8.10-34-g7726853.tar.gz
-pushd memtest86plus-7726853667fad43f7ec163a99e41fbb9d90ac092
-sed -i 's/9.00/8.10-34-g7726853/' app/version.h
+tar -xf ../sources/memtest86plus-9.00.tar.gz
+pushd memtest86plus-9.00
 make -C build/"$MBS_ARCH"
 install -Dm644 build/"$MBS_ARCH"/mt86plus /usr/lib/memtest86+/mt86plus.efi
 [ "$MBS_ARCH" != "x86_64" ] || cp /usr/lib/memtest86+/mt86plus.{efi,bin}
 sbsign --key ../../extras/secureboot/db.key --cert ../../extras/secureboot/db.crt /usr/lib/memtest86+/mt86plus.efi
 install -t /usr/share/licenses/memtest86+ -Dm644 LICENSE
 popd
-rm -rf memtest86plus-7726853667fad43f7ec163a99e41fbb9d90ac092
+rm -rf memtest86plus-9.00
 # iPXE.
 tar -xf ../sources/ipxe-2.0.0.tar.gz
 pushd ipxe-2.0.0
@@ -9104,8 +9116,8 @@ install -t /usr/share/licenses/virtiofsd -Dm644 LICENSE-{APACHE,BSD-3-Clause}
 popd
 rm -rf virtiofsd-v1.13.1
 # qemu-guest-agent.
-tar -xf ../sources/qemu-11.1.1.tar.xz
-pushd qemu-11.1.1
+tar -xf ../sources/qemu-11.1.3.tar.xz
+pushd qemu-11.1.3
 sed -i 's/b6910bec11614980a21e46fbccc35934b671bd81/9a1c801a1a3c102bf95c5339c9e985b26b823a21/' subprojects/dtc.wrap
 ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --disable-docs --target-list="$MBS_ARCH-linux-user,$MBS_ARCH-softmmu"
 make
@@ -9125,7 +9137,7 @@ install -t /usr/lib/systemd/system -Dm644 contrib/systemd/qemu-guest-agent.servi
 echo 'SUBSYSTEM=="virtio-ports", ATTR{name}=="org.qemu.guest_agent.0", TAG+="systemd" ENV{SYSTEMD_WANTS}="qemu-guest-agent.service"' > /usr/lib/udev/rules.d/99-qemu-guest-agent.rules
 install -t /usr/share/licenses/qemu-guest-agent -Dm644 COPYING{,.LIB} LICENSE
 popd
-rm -rf qemu-11.1.1
+rm -rf qemu-11.1.3
 # spice-vdagent.
 tar -xf ../sources/spice-vdagent-0.22.1.tar.bz2
 pushd spice-vdagent-0.22.1
@@ -9152,16 +9164,16 @@ install -t /usr/share/licenses/open-vm-tools -Dm644 COPYING LICENSE
 popd
 rm -rf open-vm-tools-stable-13.0.10
 # Linux / Linux-Headers.
-tar -xf ../sources/linux-7.2.9.tar.xz
-pushd linux-7.2.9
+tar -xf ../sources/linux-7.3.3.tar.xz
+pushd linux-7.3.3
 patch -Np1 -i ../../patches/linux-6.17.5-uefisecureboot.patch
 sed -i 's/$(ZSTD) --rm -f -q/$(ZSTD) --ultra -22 --rm -f -q/' scripts/Makefile.modinst
 make mrproper
 cat ../../extras/secureboot/db.{key,crt} > certs/massos_signing.pem
 cat > sbat.csv << "END"
 sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md
-linux,1,The Linux Kernel Developers,linux,7.2.9,https://kernel.org
-linux.massos,1,MassOS,linux,7.2.9,https://massos.org
+linux,1,The Linux Kernel Developers,linux,7.3.3,https://kernel.org
+linux.massos,1,MassOS,linux,7.3.3,https://massos.org
 END
 cp ../../extras/build-configs/linux-config."$MBS_ARCH" .config
 make olddefconfig
@@ -9224,11 +9236,11 @@ END
 install -t /usr/share/licenses/linux -Dm644 COPYING LICENSES/exceptions/* LICENSES/preferred/*
 install -t /usr/share/licenses/linux-headers -Dm644 COPYING LICENSES/exceptions/* LICENSES/preferred/*
 popd
-rm -rf linux-7.2.9
+rm -rf linux-7.3.3
 # nvidia-modules-open (provides nvidia-modules).
-tar -xf ../sources/open-gpu-kernel-modules-610.57.04.tar.gz
-pushd open-gpu-kernel-modules-610.57.04
-patch -Np1 -i ../../patches/nvidia-modules-open-595.44.03-hardening.patch
+tar -xf ../sources/open-gpu-kernel-modules-620.70.06.tar.gz
+pushd open-gpu-kernel-modules-620.70.06
+patch -Np1 -i ../../patches/nvidia-modules-open-620.70.06-hardening.patch
 LDFLAGS="" make modules SYSSRC=/usr/src/linux
 find kernel-open -name \*.ko -exec strip --strip-debug {} ';'
 find kernel-open -name \*.ko -exec kmodsign sha512 ../../extras/secureboot/db.key ../../extras/secureboot/db.der {} ';'
@@ -9239,10 +9251,11 @@ depmod "$(cat /usr/share/massos/.krel)"
 install -t /usr/share/licenses/nvidia-modules-open -Dm644 COPYING
 ln -sf nvidia-modules-open /usr/share/licenses/nvidia-modules
 popd
-rm -rf open-gpu-kernel-modules-610.57.04
+rm -rf open-gpu-kernel-modules-620.70.06
 # bcachefs-module.
-tar -xf ../sources/bcachefs-tools-1.39.6.tar.gz
-pushd bcachefs-tools-1.39.6
+tar -xf ../sources/bcachefs-tools-1.39.7.tar.gz
+pushd bcachefs-tools-1.39.7
+patch -Np1 -i ../../patches/bcachefs-tools-1.39.7-linux73.patch
 mv fs mod
 mkdir -p fs
 mv mod fs/bcachefs
@@ -9254,10 +9267,10 @@ install -t /usr/lib/modules/"$(cat /usr/share/massos/.krel)"/extramodules -Dm644
 depmod "$(cat /usr/share/massos/.krel)"
 install -t /usr/share/licenses/bcachefs-module -Dm644 COPYING
 popd
-rm -rf bcachefs-tools-1.39.6
+rm -rf bcachefs-tools-1.39.7
 # apfs-rw-module.
-tar -xf ../sources/linux-apfs-rw-0.3.21.tar.gz
-pushd linux-apfs-rw-0.3.21
+tar -xf ../sources/linux-apfs-rw-0.3.22.tar.gz
+pushd linux-apfs-rw-0.3.22
 sed -i 's/?"$/"/' genver.sh
 make KERNEL_DIR=/usr/src/linux
 strip --strip-debug apfs.ko
@@ -9267,10 +9280,10 @@ install -t /usr/lib/modules/"$(cat /usr/share/massos/.krel)"/extramodules -Dm644
 depmod "$(cat /usr/share/massos/.krel)"
 install -t /usr/share/licenses/apfs-rw-module -Dm644 LICENSE
 popd
-rm -rf linux-apfs-rw-0.3.21
+rm -rf linux-apfs-rw-0.3.22
 # Linux-Firmware.
-tar -xf ../sources/linux-firmware-20260916.tar.xz
-pushd linux-firmware-20260916
+tar -xf ../sources/linux-firmware-20261019.tar.xz
+pushd linux-firmware-20261019
 sed -i 's/zstd --compress --quiet --stdout/zstd --ultra -22 --compress --quiet --stdout/' copy-firmware.sh
 ./copy-firmware.sh -v -j$(nproc) --zstd /usr/lib/firmware
 ./dedup-firmware.sh -v /usr/lib/firmware
@@ -9282,7 +9295,7 @@ rm -rf /usr/lib/firmware/{liquidio,mellanox,netronome,qed,qlogic,{c*fw-*,ql2*_fw
 [ "$MBS_ARCH" = "aarch64" ] || rm -rf /usr/lib/firmware/{mrvl/prestera/mvsw_prestera_fw_arm64-v4.1.img.zst,qcom}
 install -t /usr/share/licenses/linux-firmware -Dm644 LICENSES/* WHENCE
 popd
-rm -rf linux-firmware-20260916
+rm -rf linux-firmware-20261019
 # Intel-Microcode (has no use on non-x86_64 architectures).
 tar -xf ../sources/intel-microcode-20260925.tar.gz
 pushd Intel-Linux-Processor-Microcode-Data-Files-microcode-20260925
@@ -9299,8 +9312,8 @@ install -t /usr/share/licenses/sof-firmware -Dm644 LICENCE.Intel LICENCE.NXP Not
 popd
 rm -rf sof-bin-2026.09.1
 # upgrade-massos.
-tar -xf ../sources/upgrade-massos-0.3.0.tar.gz
-pushd upgrade-massos-0.3.0
+tar -xf ../sources/upgrade-massos-0.3.1.tar.gz
+pushd upgrade-massos-0.3.1
 go build -trimpath ugm-install-helper.go
 sed -i "s|builds/x86_64|builds/$(uname -m)|" upgrade-massos.conf
 grep -q dev /usr/lib/massos-release || sed -i 's/channel: "experimental"/channel: "stable"/' upgrade-massos.conf
@@ -9310,7 +9323,7 @@ install -t /etc/upgrade-massos -Dm644 upgrade-massos.conf
 install -t /etc/upgrade-massos/trusted-keys -Dm644 trusted-keys/{*.asc,README.md}
 install -t /usr/share/licenses/upgrade-massos -Dm644 LICENSE
 popd
-rm -rf upgrade-massos-0.3.0
+rm -rf upgrade-massos-0.3.1
 # MassOS release detection utility.
 gcc $CFLAGS ../sources/massos-release.c -o massos-release
 install -t /usr/bin -Dm755 massos-release
@@ -9357,8 +9370,8 @@ cat > /usr/share/massos/snapdversion << "END"
 
 # The snapd version, see <https://github.com/canonical/snapd/releases>.
 # SHA256 checksum is for the source file named 'snapd_<VERSION>.vendor.tar.xz'.
-version: 2.77
-checksum: e74fc1a761f8ac1b80f2df0e634f14f729ee5cee17b7724619d6b1c5be52d264
+version: 2.77.1
+checksum: 10c824694cd9c9954ba7a826d245458d8fa1006d49937fe480dc9f36b57b1efc
 END
 # Number that defines this build's compatibility with create-livecd.sh.
 # Increment if create-livecd.sh needs updates to accomodate build changes.

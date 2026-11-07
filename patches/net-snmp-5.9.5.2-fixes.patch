@@ -1,0 +1,55 @@
+diff '--color=auto' -apruN a/apps/Makefile.in b/apps/Makefile.in
+--- a/apps/Makefile.in	2025-12-23 16:54:18.000000000 +0000
++++ b/apps/Makefile.in	2026-11-05 15:46:54.668486020 +0000
+@@ -235,7 +235,7 @@ snmppcap$(EXEEXT):    snmppcap.$(OSUFFIX
+ 	$(LINK) ${CFLAGS} -o $@ snmppcap.$(OSUFFIX) ${LDFLAGS} ${USEAGENTLIBS} ${LIBS} -lpcap
+ 
+ libnetsnmptrapd.$(LIB_EXTENSION)$(LIB_VERSION): $(LLIBTRAPD_OBJS)
+-	$(LIB_LD_CMD) $@ ${LLIBTRAPD_OBJS} $(MIBLIB) $(MYSQL_LIBS) $(USELIBS) $(PERLLDOPTS_FOR_LIBS) $(LDFLAGS)
++	$(LIB_LD_CMD) $@ ${LLIBTRAPD_OBJS} $(MIBLIB) $(MYSQL_LIBS) $(USELIBS) $(USEAGENTLIBS) $(PERLLDOPTS_FOR_LIBS) $(LDFLAGS)
+ 	$(RANLIB) $@
+ 
+ snmpinforminstall:
+diff '--color=auto' -apruN a/local/checkbandwidth b/local/checkbandwidth
+--- a/local/checkbandwidth	2025-12-23 16:54:18.000000000 +0000
++++ b/local/checkbandwidth	2026-11-05 15:46:54.670102882 +0000
+@@ -326,7 +326,6 @@ See the Net-SNMP COPYING file for licens
+ 
+ use JSON;
+ use Data::Dumper;
+-use Mail::Sender;
+ use SNMP;
+ use Fcntl ':flock';
+ 
+@@ -744,19 +743,19 @@ sub send_rate_message($$$$$$) {
+ sub send_message($$$) {
+ 	my ($to, $subject, $text) = @_;
+ 
+-	my $sender = new Mail::Sender { smtp => $opts{'S'} ,
+-	                                port => $opts{'P'},
+-	                                from => $opts{'F'},
+-                                  };
+-
+-	my $status =
+-	  $sender->MailMsg({
+-	                    to      => $to,
+-	                    subject => $subject,
+-	                    msg     => $text
+-	                   });
++#	my $sender = new Mail::Sender { smtp => $opts{'S'} ,
++#	                                port => $opts{'P'},
++#	                                from => $opts{'F'},
++#                                  };
++
++	my $status = -1;
++#	  $sender->MailMsg({
++#	                    to      => $to,
++#	                    subject => $subject,
++#	                    msg     => $text
++#	                   });
+ 	if ($status < 0) {
+-		Log("Failed to send mail with error code $status: $Mail::Sender::Error");
++		Log("Failed to send mail with error code $status: Mail::Sender is not available");
+ 	}
+ }
+ 

@@ -373,6 +373,7 @@ libindicator
 libinput
 libisoburn
 libisofs
+libjaylink
 libjcat
 libjpeg-turbo
 libjxl
@@ -752,6 +753,7 @@ tinysparql
 tldr
 toml
 tomli
+tomlkit
 tpm2-tools
 tpm2-tss
 traceroute

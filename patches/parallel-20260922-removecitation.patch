@@ -14,7 +14,7 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
 
 --- a/src/parallel
 +++ b/src/parallel
-@@ -2129,11 +2129,6 @@ sub options_completion_hash() {
+@@ -2438,11 +2438,6 @@ sub options_completion_hash() {
  	 "gnu[Behave like GNU parallel]" => \$opt::gnu,
  	 "link|xapply[Link input sources]" => \$opt::link,
  	 "linkinputsource|xapplyinputsource=i" => \@opt::linkinputsource,
@@ -26,7 +26,7 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
  	 ("bibtex|citation".
  	  "[Print the citation notice and BibTeX entry for GNU parallel, ".
  	  "silence citation notice for all future runs, and exit. ".
-@@ -2377,14 +2372,6 @@ sub parse_options(@) {
+@@ -2730,14 +2725,6 @@ sub parse_options(@) {
      init_globals();
      my @argv_before = @ARGV;
      @ARGV = read_options();
@@ -41,10 +41,11 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
      # no-* overrides *
      if($opt::nokeeporder) { $opt::keeporder = undef; }
  
-@@ -2714,87 +2701,6 @@ sub parse_options(@) {
+@@ -3067,88 +3054,6 @@ sub parse_options(@) {
+ 	    eval q{ sub mbswidth { return length @_; } };
  	}
      }
- 
+-
 -    # If you want GNU Parallel to be maintained in the future you
 -    # should keep this.
 -    # _YOU_ will be harming free software by removing the notice.
@@ -129,7 +130,7 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
      parse_halt();
  
      if($ENV{'PARALLEL_ENV'}) {
-@@ -6046,85 +5952,9 @@ sub usage() {
+@@ -6641,88 +6546,9 @@ sub usage() {
  	 "--recstart str  Record start separator for --pipe.",
  	 "",
  	 "GNU Parallel can do much more. See 'man $Global::progname' for details",
@@ -138,8 +139,8 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
 -	 "If you use programs that use GNU Parallel to process data for an article in a",
 -	 "scientific publication, please cite:",
 -	 "",
--	 "  Tange, O. (2025, March 22). GNU Parallel 20250322 ('Have you said thank you').",
--	 "  Zenodo. https://doi.org/10.5281/zenodo.15071920",
+-	 "  Tange, O. (2026, September 22). GNU Parallel 20260922 ('Parton').",
+-	 "  Zenodo. https://doi.org/10.5281/zenodo.22904078",
 -	 "",
 -	 # Before changing these lines,  please read
 -	 # https://www.gnu.org/software/parallel/parallel_design.html#citation-notice
@@ -166,27 +167,6 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
 -       grep { -e "$_/will-cite" } @Global::config_dirs) {
 -	# skip
 -    } else {
--	::status
--	    ("Academic tradition requires you to cite works you base your article on.",
--	     "If you use programs that use GNU Parallel to process data for an article in a",
--	     "scientific publication, please cite:",
--	     "",
--	     "  Tange, O. (2025, March 22). GNU Parallel 20250322 ('Have you said thank you').",
--	     "  Zenodo. https://doi.org/10.5281/zenodo.15071920",
--	     "",
--	     # Before changing these line,   please read
--	     # https://www.gnu.org/software/parallel/parallel_design.html#citation-notice and
--	     # https://git.savannah.gnu.org/cgit/parallel.git/tree/doc/citation-notice-faq.txt
--	     # You accept to be put in a public hall of shame by removing these lines
--	     "This helps funding further development; AND IT WON'T COST YOU A CENT.",
--	     "If you pay 10000 EUR you should feel free to use GNU Parallel without citing.",
--	     "",
--	     "More about funding GNU Parallel and the citation notice:",
--	     "https://www.gnu.org/software/parallel/parallel_design.html#citation-notice",
--	     "",
--	     "To silence this citation notice: run 'parallel --citation' once.",
--	     ""
--	    );
 -	mkdir $Global::config_dir;
 -	# Number of times the user has run GNU Parallel without showing
 -	# willingness to cite
@@ -196,18 +176,42 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
 -	    $runs = <$fh>;
 -	    close $fh;
 -	}
--	$runs++;
 -	if(open (my $fh, ">", $Global::config_dir.
 -		 "/runs-without-willing-to-cite")) {
+-	    $runs++;
 -	    print $fh $runs;
 -	    close $fh;
--	    if($runs >= 10) {
--		::status("Come on: You have run parallel $runs times. ".
--			 "Isn't it about time ",
--			 "you run 'parallel --citation' once to silence ".
--			 "the citation notice?",
--			 "");
--	    }
+-	}
+-	if($runs >= 5) {
+-	    ::status
+-		("Academic tradition requires you to cite works you base your article on.",
+-		 "If you use programs that use GNU Parallel to process data for an article in a",
+-		 "scientific publication, please cite:",
+-		 "",
+-		 "  Tange, O. (2026, September 22). GNU Parallel 20260922 ('Parton').",
+-		 "  Zenodo. https://doi.org/10.5281/zenodo.22904078",
+-		 "",
+-		 # Before changing the code to block printing the citation notice
+-		 # if the user has not accepted to cite, please read:
+-		 # https://www.gnu.org/software/parallel/parallel_design.html#citation-notice and
+-		 # https://git.savannah.gnu.org/cgit/parallel.git/tree/doc/citation-notice-faq.txt
+-		 # You accept to be put in a public hall of shame by blocking the notice
+-		 "This helps funding further development; AND IT WON'T COST YOU A CENT.",
+-		 "If you pay 10000 EUR you should feel free to use GNU Parallel without citing.",
+-		 "",
+-		 "More about funding GNU Parallel and the citation notice:",
+-		 "https://www.gnu.org/software/parallel/parallel_design.html#citation-notice",
+-		 "",
+-		 "To silence this citation notice: run 'parallel --citation' once.",
+-		 ""
+-		);
+-	}
+-	if($runs >= 10) {
+-	    ::status("Come on: You have run parallel $runs times. ".
+-		     "Isn't it about time ",
+-		     "you run 'parallel --citation' once to silence ".
+-		     "the citation notice?",
+-		     "");
 -	}
 -    }
 -}
@@ -215,7 +219,7 @@ messages. In fact, any restrictions on such, would themselves violate the GPL.
  sub status(@) {
      my @w = @_;
      my $fh = $Global::status_fd || *STDERR;
-@@ -6189,9 +6019,6 @@ sub version() {
+@@ -6787,9 +6613,6 @@ sub version() {
  	 "This is free software: you are free to change and redistribute it.",
  	 "GNU $Global::progname comes with no warranty.",
  	 "",
